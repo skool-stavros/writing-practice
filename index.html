@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html><head><!-- frame-runtime --><!-- /frame-runtime --><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SKooL Writing Builder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for Greek school children, cheerful like SKooL Sentence Tiles
+   IDEA a guided writing worksheet: five numbered steps that end in the student's own email
+   PICTURE the live step card: the task, the tiles, the growing text and its checklist
+   COLOUR SKooL green confetti ground, white cards, blue accent, honey tiles, green and red feedback
+   TYPE Andika for everything, bold
+   LAYOUT laptop: step bar on top, one wide card, write step splits text and checklist; phone: one column */
+:root{
+  --bg:#E6EDF5; --surface:#FFFFFF; --ink:#14213D; --muted:#3E4C66;
+  --track:#D3DEEB; --tile:#F3D58C; --tile-edge:#B98B33; --tile-ink:#2A1C00;
+  --ok:#1F7A45; --bad:#B3302A; --accent:#1D4E89; --accent-ink:#FFFFFF; --shade:rgba(10,20,40,.55);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1828; --surface:#18243A; --ink:#F1F5FB; --muted:#B9C6DA;
+    --track:#22324D; --tile:#E9C46A; --tile-edge:#9C7424; --tile-ink:#221600;
+    --ok:#4CC27F; --bad:#FF7A70; --accent:#6EA8F0; --accent-ink:#0F1828; --shade:rgba(0,0,0,.65); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1828; --surface:#18243A; --ink:#F1F5FB; --muted:#B9C6DA;
+  --track:#22324D; --tile:#E9C46A; --tile-edge:#9C7424; --tile-ink:#221600;
+  --ok:#4CC27F; --bad:#FF7A70; --accent:#6EA8F0; --accent-ink:#0F1828; --shade:rgba(0,0,0,.65); color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{
+  color:var(--ink); font-family:"Andika","Century Gothic","Trebuchet MS",sans-serif; font-weight:700; line-height:1.4;
+  -webkit-tap-highlight-color:transparent; overflow-x:clip; min-height:100vh;
+  background-color:#1FA855;
+  background-image:
+    radial-gradient(circle at 20% 30%, #FFE600 0 5px, transparent 6px),
+    radial-gradient(circle at 75% 15%, #1E90FF 0 4px, transparent 5px),
+    radial-gradient(circle at 60% 70%, #FFE600 0 6px, transparent 7px),
+    radial-gradient(circle at 10% 85%, #00B4FF 0 4px, transparent 5px),
+    radial-gradient(circle at 90% 55%, #FFD000 0 4px, transparent 5px),
+    radial-gradient(circle at 40% 45%, #F2353E 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 90%, #E21F4B 0 4px, transparent 5px),
+    radial-gradient(circle at 30% 10%, #FF5A4E 0 4px, transparent 5px),
+    linear-gradient(160deg, #3CC46E 0%, #1FA855 50%, #138A47 100%);
+  background-size:180px 180px,140px 140px,220px 220px,120px 120px,200px 200px,160px 160px,190px 190px,130px 130px,100% 100%;
+  background-attachment:fixed;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body{background:linear-gradient(165deg,#0F4D2C 0%,#09361F 100%) fixed} }
+:root[data-theme="dark"] body{background:linear-gradient(165deg,#0F4D2C 0%,#09361F 100%) fixed}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:76rem;margin:0 auto;padding-block:1rem 3rem;padding-left:max(16px,3vw,env(safe-area-inset-left,0px));padding-right:max(16px,3vw,env(safe-area-inset-right,0px))}
+.onred{color:#fff;text-shadow:0 1px 2px rgba(0,50,20,.4)}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-bottom:1rem}
+.top .logo{height:56px;width:auto;border-radius:10px;background:#fff;display:block;flex:none}
+.top h1{font-size:clamp(1.4rem,3.4vw,2.1rem);margin:0;line-height:1.05;letter-spacing:-.01em}
+.top .spacer{flex:1}
+@media (max-width:600px){ .top .logo{height:42px} }
+
+.btn{font-size:1.05rem;border-radius:12px;padding:.55rem 1rem;border:3px solid var(--accent);background:var(--surface);color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.go{font-size:1.3rem;padding:.75rem 1.4rem;border-radius:14px;border:none;background:var(--accent);color:var(--accent-ink)}
+.go.ok{background:var(--ok);color:#fff}
+.go[disabled]{opacity:.45;cursor:default}
+.card{background:var(--surface);border-radius:20px;padding:clamp(1rem,2.5vw,1.6rem)}
+.muted{color:var(--muted);font-weight:400}
+[hidden]{display:none!important}
+
+/* teacher */
+.tgrid{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:820px){ .tgrid{grid-template-columns:minmax(0,1fr)} }
+.form{display:grid;gap:.8rem}
+.form h2,.tasks h2{margin:0;font-size:1.4rem}
+.field{display:grid;gap:.3rem}
+.field label{font-size:1rem}
+.field input,.field select{width:100%;font-size:1.1rem;padding:.55rem .75rem;border-radius:12px;border:3px solid var(--track);background:var(--bg);color:var(--ink)}
+.field input:focus,.field select:focus{border-color:var(--accent);outline:none}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem}
+.status{min-height:1.4rem;margin:0;font-size:1rem;color:var(--muted)}
+.status.bad{color:var(--bad)}
+.tasks{display:grid;gap:.8rem}
+.tscroll{overflow-x:auto}
+.ttable{width:100%;border-collapse:collapse;font-size:1rem}
+.ttable th{font-size:.85rem;color:var(--muted);text-align:left;padding:.4rem;border-bottom:2px solid var(--track)}
+.ttable td{padding:.5rem .4rem;border-bottom:1px solid var(--track);vertical-align:middle}
+.ttable .no{white-space:nowrap;color:var(--accent)}
+.ttable .lv{white-space:nowrap}
+.ttable .acts{white-space:nowrap;text-align:right}
+.ttable .acts button{border:2px solid var(--track);background:var(--surface);color:var(--ink);border-radius:10px;padding:.25rem .55rem;margin-left:.25rem}
+.ttable .acts .play{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ttable .acts .armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.ttable small{display:block;color:var(--muted);font-weight:400}
+.export{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.export p{margin:0;flex:1 1 14rem;font-size:.95rem}
+
+/* student library */
+.lib{max-width:44rem;margin:0 auto;display:grid;gap:1rem}
+.lib h2{margin:0;text-align:center;font-size:clamp(1.6rem,4vw,2.3rem)}
+.howto{display:grid;gap:.4rem;margin:0;padding:0;list-style:none}
+.howto li{display:flex;gap:.6rem;align-items:center;background:var(--bg);border-radius:12px;padding:.45rem .7rem}
+.howto b{font-size:1.35rem;flex:none}
+.levels{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.levels button{font-size:1.15rem;padding:.45rem 1rem;border-radius:12px;border:3px solid var(--accent);background:var(--surface);color:var(--accent)}
+.levels button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.taskgo{display:flex;gap:.4rem;justify-content:center}
+.taskgo input{flex:1;max-width:16rem;font-size:1.1rem;padding:.5rem .7rem;border-radius:12px;border:3px solid var(--track);background:var(--surface);color:var(--ink)}
+.libnote{text-align:center;margin:0}
+.liblist{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.liblist button{width:100%;display:flex;align-items:center;gap:.8rem;text-align:left;font-size:1.2rem;padding:.85rem 1rem;border-radius:16px;border:none;background:var(--surface);color:var(--ink)}
+.liblist .num{flex:none;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:.2rem .55rem;font-size:1.05rem}
+.liblist .tt{flex:1;display:grid}
+.liblist .tt small{font-weight:400;color:var(--muted);font-size:.95rem}
+.liblist .st{flex:none;font-size:1rem;white-space:nowrap}
+
+/* play */
+.phead{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.8rem}
+.phead h2{margin:0;font-size:clamp(1.2rem,3vw,1.7rem);flex:1}
+.pstars{background:var(--surface);color:var(--ink);border-radius:12px;padding:.3rem .8rem;font-size:1.15rem;white-space:nowrap}
+.steps{list-style:none;margin:0 0 1rem;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem}
+.steps li{background:color-mix(in srgb,var(--surface) 55%,transparent);border-radius:12px;padding:.4rem .3rem;display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:.95rem;color:var(--ink)}
+.steps b{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--track);display:grid;place-items:center;font-size:.9rem}
+.steps li.now{background:var(--surface);box-shadow:0 0 0 3px var(--accent) inset}
+.steps li.now b{background:var(--accent);color:var(--accent-ink)}
+.steps li.done{background:var(--surface)}
+.steps li.done b{background:var(--ok);color:#fff}
+@media (max-width:560px){ .steps li span{display:none} .steps li.now span{display:inline} .steps{grid-template-columns:repeat(5,auto) minmax(0,1fr)} .steps li.now{order:0} }
+
+.stage{display:grid;gap:1rem}
+.shead h3{margin:0;font-size:clamp(1.4rem,3.4vw,1.9rem);line-height:1.1}
+.shead p{margin:.3rem 0 0;color:var(--muted);font-size:1.08rem}
+.count{color:var(--accent);font-size:1rem;margin:0}
+.taskbox{background:var(--bg);border-radius:16px;padding:.9rem 1rem;border-left:8px solid var(--accent);display:grid;gap:.4rem}
+.taskbox .en{margin:0;font-size:clamp(1.1rem,2.4vw,1.35rem);white-space:pre-line}
+.taskbox .gr{margin:0;color:var(--muted);font-weight:400;white-space:pre-line}
+.grbtn{justify-self:start;border:2px solid var(--track);background:var(--surface);color:var(--accent);border-radius:10px;padding:.2rem .6rem;font-size:.95rem}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.6rem}
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.1rem .7rem;align-items:center;text-align:left;padding:.75rem .9rem;border-radius:16px;border:3px solid var(--track);background:var(--surface);color:var(--ink)}
+.pick span{grid-row:span 2;font-size:1.8rem}
+.pick b{font-size:1.1rem}
+.pick small{color:var(--muted);font-weight:400;font-size:.95rem}
+.pick[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.pick.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface))}
+.pick.bad{border-color:var(--bad);animation:shake .35s}
+.pick.miss{border-style:dashed;border-color:var(--bad)}
+.fb{margin:0;min-height:1.5rem;font-size:1.15rem}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.nav{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:flex-end;align-items:center}
+.nav .left{margin-right:auto}
+
+.cue{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+.chip{background:var(--bg);border-radius:999px;padding:.25rem .8rem;font-size:1rem}
+.gk{margin:0;font-size:clamp(1.4rem,3.4vw,2rem);line-height:1.25}
+.track{min-height:3.6rem;border-radius:14px;background:var(--track);padding:.5rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;border:3px dashed var(--muted)}
+.track.ok{border:3px solid var(--ok)}
+.track.bad{border:3px solid var(--bad);animation:shake .35s}
+.track:empty::before{content:attr(data-empty);color:var(--muted);font-weight:400;padding:0 .4rem}
+.tray{display:flex;flex-wrap:wrap;gap:.5rem;min-height:3.2rem}
+.tile{font-size:clamp(1.15rem,2.8vw,1.5rem);background:var(--tile);color:var(--tile-ink);border:none;border-radius:10px;padding:.4rem .85rem;box-shadow:0 4px 0 var(--tile-edge);transition:transform .08s,box-shadow .08s;user-select:none}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tile-edge)}
+.tile.wrong{background:var(--bad);color:#fff;box-shadow:0 4px 0 #7a1f1a}
+.bigans{margin:0;padding:.6rem 1rem;border-radius:14px;font-size:clamp(1.4rem,3.4vw,2.1rem);text-align:center;border:4px solid var(--ok);color:var(--ok)}
+.bigans.show{border-color:var(--bad);color:var(--ink)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.q{display:grid;gap:.7rem}
+.qlabel{margin:0;color:var(--accent);font-size:1.05rem}
+.qtext{margin:0;font-size:clamp(1.3rem,3vw,1.8rem);line-height:1.3}
+.qtext .gap{display:inline-block;min-width:4.5rem;border-bottom:4px solid var(--accent);text-align:center;color:var(--accent)}
+.opts{display:grid;gap:.5rem}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(8rem,1fr))}
+.opt{text-align:left;font-size:clamp(1.05rem,2.4vw,1.3rem);padding:.7rem .9rem;border-radius:14px;border:3px solid var(--track);background:var(--surface);color:var(--ink)}
+.opts.row .opt{text-align:center}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface))}
+.opt.bad{border-color:var(--bad);opacity:.7;text-decoration:line-through;text-decoration-color:var(--bad)}
+.why{margin:0;background:color-mix(in srgb,var(--bad) 10%,var(--surface));border-radius:12px;padding:.5rem .8rem;color:var(--ink)}
+.why.ok{background:color-mix(in srgb,var(--ok) 12%,var(--surface))}
+
+.points{display:grid;gap:.8rem}
+.pcard{border:3px solid var(--track);border-radius:16px;padding:.8rem;display:grid;gap:.55rem}
+.pcard.full{border-color:var(--ok)}
+.pcard h4{margin:0;font-size:1.15rem;display:flex;gap:.5rem;align-items:center}
+.pcard h4 small{font-weight:400;color:var(--muted)}
+.frame{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-size:clamp(1.1rem,2.6vw,1.3rem)}
+.frame input{flex:1 1 9rem;max-width:16rem;font-size:1.1rem;padding:.35rem .6rem;border-radius:10px;border:3px solid var(--track);background:var(--bg);color:var(--ink)}
+.frame input:focus{border-color:var(--accent);outline:none}
+.frame input.own{max-width:none;flex:1 1 100%}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chips button{border:2px solid var(--track);background:var(--surface);color:var(--accent);border-radius:999px;padding:.15rem .7rem;font-size:1rem}
+.preview{background:var(--bg);border-radius:16px;padding:.9rem 1rem}
+.preview h4{margin:0 0 .4rem;font-size:1rem;color:var(--muted)}
+.preview p{margin:0;font-size:1.15rem;white-space:pre-line}
+
+.wgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:760px){ .wgrid{grid-template-columns:minmax(0,1fr)} }
+textarea{width:100%;min-height:15rem;font-size:1.2rem;line-height:1.5;padding:.8rem;border-radius:16px;border:3px solid var(--track);background:var(--bg);color:var(--ink);resize:vertical;font-weight:400}
+textarea:focus{border-color:var(--accent);outline:none}
+.field textarea{min-height:7.5rem;font-size:1rem;padding:.55rem .75rem;border-radius:12px}
+.side{display:grid;gap:.8rem}
+.meter{position:relative;height:1.6rem;border-radius:999px;background:var(--track);overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--accent);transition:width .3s}
+.meter.ok i{background:var(--ok)}
+.meter span{position:relative;display:block;text-align:center;font-size:.95rem;line-height:1.6rem}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
+.checks li{display:flex;gap:.5rem;align-items:flex-start;font-size:1rem}
+.checks li::before{content:"○";flex:none;width:1.2rem;color:var(--muted)}
+.checks li.ok::before{content:"✔";color:var(--ok)}
+.checks li.no{color:var(--bad)}
+.checks li.no::before{content:"✗";color:var(--bad)}
+details.plan{background:var(--bg);border-radius:14px;padding:.6rem .8rem}
+details.plan summary{cursor:pointer;color:var(--accent)}
+details.plan p{margin:.4rem 0 0;white-space:pre-line;font-weight:400;font-size:1.05rem}
+.report{display:grid;gap:.8rem}
+.report h4{margin:0;font-size:1.2rem}
+.ai{border:3px solid var(--accent);border-radius:16px;padding:.8rem 1rem;display:grid;gap:.5rem}
+.ai ul{margin:0;padding-left:1.2rem;display:grid;gap:.3rem;font-weight:400}
+.ai .fix{display:grid;gap:.1rem;background:var(--bg);border-radius:10px;padding:.4rem .7rem}
+.ai .fix s{color:var(--bad)}
+.ai .fix b{color:var(--ok)}
+.ai .fix span{font-weight:400;color:var(--muted)}
+.scores{display:flex;flex-wrap:wrap;gap:.5rem}
+.scores span{background:var(--bg);border-radius:10px;padding:.25rem .7rem}
+.model{background:color-mix(in srgb,var(--ok) 10%,var(--surface));border-radius:16px;padding:.8rem 1rem;display:grid;gap:.4rem}
+.model p{margin:0;white-space:pre-line;font-size:1.15rem}
+.model .gr{color:var(--muted);font-weight:400;font-size:1rem}
+.spin{display:inline-block;width:1rem;height:1rem;border:3px solid var(--track);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:.4rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* login, task descriptions, marks */
+.login{display:grid;gap:.55rem;border:3px solid var(--ok)}
+.login h3{margin:0;text-align:center;color:var(--ok);font-size:1.3rem}
+.login label{display:grid;gap:.2rem}
+.login input{font-size:1.25rem;padding:.5rem .7rem;border-radius:10px;border:3px solid var(--track);background:var(--bg);color:var(--ink);width:100%}
+#lgPw{letter-spacing:.15em;text-transform:uppercase}
+.login .lgrule{margin:0;font-size:.95rem;color:var(--muted);font-weight:400}
+.login .lgmsg{margin:0;min-height:1.3rem}
+.login .lgmsg.bad{color:var(--bad)}
+.login:has(.who){display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.login .who{flex:1;display:grid;gap:.15rem;font-size:1.15rem}
+.login .who span{font-size:.95rem;color:var(--muted);font-weight:400}
+.tdesc{display:flex;gap:.5rem;align-items:center}
+.tno{flex:none;width:5.2rem;font:inherit;font-weight:700;background:var(--accent);color:var(--accent-ink);border:none;border-radius:8px;padding:.3rem .45rem;text-align:center}
+.thead{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+.thead h2{margin:0}
+.tfind input{max-width:8rem;font-size:1rem;padding:.4rem .6rem}
+.thead select{font-size:1rem;padding:.35rem .6rem;border-radius:10px;border:3px solid var(--track);background:var(--bg);color:var(--ink)}
+.slist{display:grid;gap:.6rem}
+.stask{border:2px solid var(--track);border-radius:14px;padding:.6rem .7rem;display:grid;gap:.45rem}
+.stask.fresh{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 30%,transparent)}
+.stask.loose{border-style:dashed}
+.shd{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.shd b{font-size:1.1rem}
+.shd small{color:var(--muted);font-weight:400}
+.shd .add{margin-left:auto;font-size:.95rem;padding:.25rem .7rem}
+.stask .tno{width:auto;padding:.2rem .55rem}
+.none{margin:0;color:var(--muted);font-weight:400;font-size:.95rem}
+.ver{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem .5rem;align-items:center;background:var(--bg);border-radius:10px;padding:.45rem .55rem}
+.ver small{grid-column:1/-1;color:var(--muted);font-weight:400}
+.ver select{grid-column:1/-1;font-size:.95rem;padding:.3rem .5rem;border-radius:8px;border:2px solid var(--accent);background:var(--surface);color:var(--ink)}
+.ver .dsc{background:var(--surface)}
+.ver .acts{white-space:nowrap}
+.ver .acts button{border:2px solid var(--track);background:var(--surface);color:var(--ink);border-radius:10px;padding:.25rem .55rem;margin-left:.25rem}
+.ver .acts .play{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ver .acts .armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.liblist .sumcard,.liblist .gtable{background:var(--surface);border-radius:16px;padding:.8rem .9rem}
+.sums{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-weight:400}
+.sums b{font-weight:700;font-size:1.25rem;color:var(--accent)}
+.sums b.no{color:var(--bad)}
+.weak{margin:.5rem 0 0;font-weight:400}
+.weak a{color:var(--bad);font-weight:700}
+.weak.ok{color:var(--ok);font-weight:700}
+.stable{width:100%;border-collapse:collapse;font-size:1.02rem}
+.stable th{font-size:.8rem;color:var(--muted);text-align:center;padding:.35rem .3rem;border-bottom:2px solid var(--track)}
+.stable th:first-child{text-align:left}
+.stable td{padding:.45rem .3rem;vertical-align:middle}
+.stable .tk{font-weight:700}
+.stable .tk .num{background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:.1rem .45rem;margin-right:.3rem;font-size:.95rem}
+.stable .gm{text-align:center;white-space:nowrap;font-size:1.15rem;width:5.5rem}
+.stable .gm small{display:block;font-size:.7rem;color:var(--muted);font-weight:400}
+.stable .gm.ok{color:var(--ok)} .stable .gm.no{color:var(--bad)} .stable .gm.none{color:var(--muted)}
+.stable tr.weakrow td{background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.stable tr.vrow td{padding-top:0;border-bottom:1px solid var(--track)}
+.stable tr.vrow.fresh td{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.stable .vers button{font-size:.98rem;padding:.35rem .7rem}
+#otherCls{justify-self:center}
+.liblist .sk{background:var(--surface);border-radius:16px;padding:.75rem .9rem;display:grid;gap:.55rem}
+.liblist .sk.off{opacity:.7}
+.liblist .sk.fresh{box-shadow:0 0 0 4px var(--ok)}
+.skh{display:flex;align-items:center;gap:.8rem;font-size:1.2rem}
+.vers{display:flex;flex-wrap:wrap;gap:.4rem}
+.liblist .vers button{width:auto;display:inline-flex;font-size:1.05rem;padding:.5rem .8rem;border-radius:12px;background:var(--accent);color:var(--accent-ink)}
+.liblist .vers small{opacity:.85;font-weight:400}
+.dsc{flex:1;min-width:9rem;font-size:1rem;padding:.3rem .5rem;border-radius:8px;border:2px solid var(--track);background:var(--bg);color:var(--ink)}
+.marks{grid-column:1/-1;display:grid;gap:.6rem}
+.mhead{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.mhead h2{margin:0;font-size:1.3rem;flex:1}
+.mhead select{font-size:1rem;padding:.35rem .6rem;border-radius:10px;border:3px solid var(--track);background:var(--bg);color:var(--ink)}
+.mtable{border-collapse:collapse;font-size:.95rem;width:100%}
+.mtable th,.mtable td{padding:.35rem .45rem;border-bottom:1px solid var(--track);text-align:center;white-space:nowrap}
+.mtable .sn{text-align:left;position:sticky;left:0;background:var(--surface)}
+.mtable td.lo{color:var(--bad)} .mtable td.hi{color:var(--ok)} .mtable td.no{color:var(--muted)}
+.mtable small{display:block;font-size:.7rem;color:var(--muted);font-weight:400}
+.mlow{margin:0;padding-left:1.1rem;display:grid;gap:.4rem;font-weight:400}
+.mlow b{color:var(--accent)}
+.mlow .btn{font-size:.85rem;padding:.15rem .5rem;margin-left:.3rem}
+.liblist .st{text-align:right;line-height:1.2}
+
+.pvbar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-bottom:1rem;border:3px solid var(--tile-edge);background:color-mix(in srgb,var(--tile) 35%,var(--surface))}
+.pvbar span{flex:1 1 14rem;font-weight:400}
+
+/* toolkit */
+.rule{background:var(--bg);border-radius:16px;padding:.9rem 1rem;border-left:8px solid var(--tile-edge);display:grid;gap:.5rem}
+.rule h4{margin:0;font-size:clamp(1.2rem,3vw,1.5rem)}
+.rule p{margin:0;white-space:pre-line;font-size:1.1rem;line-height:1.5}
+.rule ul{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.rule li{display:flex;flex-wrap:wrap;gap:.2rem .7rem;align-items:baseline;background:var(--surface);border-radius:10px;padding:.4rem .7rem}
+.rule li b{font-size:1.15rem}
+.rule li span{color:var(--muted);font-weight:400}
+.qtext.strike{text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:3px;color:var(--muted)}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
+.match>div{display:grid;gap:.45rem;align-content:start}
+.mt{font-size:clamp(1rem,2.4vw,1.2rem);padding:.6rem .7rem;border-radius:12px;border:3px solid var(--track);background:var(--surface);color:var(--ink);text-align:left}
+.mt.gr{font-weight:400}
+.mt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.mt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface));opacity:.75}
+.mt.bad{border-color:var(--bad);animation:shake .35s}
+.tkbar{background:var(--bg);border-radius:16px;padding:.7rem .9rem}
+.tkbar h4{margin:0 0 .4rem;font-size:1rem;color:var(--muted)}
+.tkused{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.4rem}
+.tkused span{border:2px solid var(--track);border-radius:999px;padding:.05rem .6rem;font-size:.95rem;font-weight:400;background:var(--surface)}
+.tkused span.on{border-color:var(--ok);color:var(--ok);font-weight:700}
+#exportMsg.flash{background:color-mix(in srgb,var(--tile) 45%,var(--surface));color:var(--ink);border-radius:10px;padding:.4rem .6rem}
+.setbox{border:2px solid var(--track);border-radius:14px;padding:.5rem .8rem}
+.setbox summary{cursor:pointer;color:var(--accent);font-weight:700}
+.setbox[open] summary{margin-bottom:.6rem}
+.settings{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5rem .7rem;align-items:center}
+.settings span{color:var(--muted);font-weight:400;font-size:.95rem}
+.settings input{font-size:1rem;padding:.4rem .6rem;border-radius:10px;border:3px solid var(--track);background:var(--bg);color:var(--ink);width:100%}
+.settings #passMark{width:4.5rem}
+.ttable .tl{width:5.5rem;font-size:.95rem;padding:.25rem .4rem;border-radius:8px;border:2px solid var(--track);background:var(--bg);color:var(--ink)}
+.liblist .st.ok{color:var(--ok)} .liblist .st.no{color:var(--bad)}
+.mymk{display:grid;gap:.5rem}
+.mymk h3{margin:0;font-size:1.2rem}
+.mymk ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem;font-weight:400}
+.mymk s{color:var(--bad)} .mymk b{color:var(--ok)}
+.mymk .btn{justify-self:start}
+
+/* results */
+.res{text-align:center;display:grid;gap:.9rem;justify-items:center}
+.res .big{font-size:clamp(2.4rem,7vw,3.6rem);margin:0}
+.res ol{list-style:none;margin:0;padding:0;display:grid;gap:.35rem;width:min(100%,24rem)}
+.res li{display:flex;justify-content:space-between;gap:.6rem;background:var(--bg);border-radius:10px;padding:.4rem .8rem}
+.res li.sub{background:transparent;padding:.1rem .8rem;font-size:.95rem}
+.res .mark{margin:0;font-size:clamp(3rem,10vw,4.5rem);line-height:1}
+.res .mark small{font-size:.4em;color:var(--muted)}
+.res .mark.pass{color:var(--ok)} .res .mark.fail{color:var(--bad)}
+.res .help{display:grid;gap:.5rem;justify-items:center;background:color-mix(in srgb,var(--bad) 8%,var(--surface));border-radius:16px;padding:.8rem 1rem;width:min(100%,26rem)}
+.res .help p{margin:0}
+.res .help a{text-decoration:none}
+@media (prefers-reduced-motion: reduce){ .track.bad,.pick.bad{animation:none} .tile{transition:none} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <img class="logo" alt="SKooL Keramydas Languages" src="data:image/jpeg;base64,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">
+    <h1 class="onred">Writing Builder</h1>
+    <span class="spacer"></span>
+    <button class="btn" id="exitBtn" type="button" hidden="">✕ Έξοδος</button>
+    <button class="btn" id="sound" type="button" aria-label="Sound on">🔊</button>
+  </header>
+
+  
+
+  <!-- teacher -->
+  
+
+  <!-- student library -->
+  <section id="library" class="lib" hidden="">
+    <h2 class="onred">Ας γράψουμε!</h2>
+    <div class="card login" id="login" hidden=""></div>
+    <button class="btn" id="otherCls" type="button" hidden="">📚 Άλλες τάξεις</button>
+    <div class="levels" id="libLevels"></div>
+    <div class="taskgo" id="sTaskBox"><input id="sTask" type="text" inputmode="numeric" placeholder="Αριθμός άσκησης" autocomplete="off" aria-label="Αριθμός άσκησης"><button class="btn primary" id="sTaskGo" type="button">▶</button></div>
+    <p class="libnote onred" id="libNote"></p>
+    <ul class="liblist" id="libList"></ul>
+    <div class="card mymk" id="myMk" hidden=""></div>
+    <div class="card">
+      <ol class="howto">
+        <li><b>🧰</b>Μάθε τις λέξεις και τη γραμματική που θα χρειαστείς.</li>
+        <li><b>👀</b>Διάβασε την εργασία και βρες τι πρέπει να γράψεις.</li>
+        <li><b>🧩</b>Φτιάξε προτάσεις με τις λέξεις.</li>
+        <li><b>🔗</b>Ένωσε τις προτάσεις και κάν’ τες μεγαλύτερες.</li>
+        <li><b>📝</b>Γράψε τις δικές σου ιδέες.</li>
+        <li><b>✍️</b>Γράψε όλο το κείμενο μόνος/μόνη σου! Ο βαθμός σου: 1/3 η εξάσκηση, 2/3 το κείμενό σου.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- play -->
+  <section id="play" hidden="">
+    <div class="phead"><h2 class="onred" id="pTitle"></h2><span class="pstars" id="pStars">⭐ 0</span></div>
+    <ol class="steps" id="steps"></ol>
+    <div class="card stage" id="stage"></div>
+  </section>
+</div>
+
+<script id="app">
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sum = a => a.reduce((x, y) => x + y, 0);
+
+// copy of this page, used to build the student page
+const SOURCE = (() => { try {
+  const c = document.documentElement.cloneNode(true);
+  c.querySelectorAll("script:not(#app)").forEach(x => x.remove());
+  c.querySelectorAll("#teacher, #pvBar").forEach(x => x.remove());   // students never get the teacher menu
+  const head = c.querySelector("head");
+  if(head && !head.querySelector("meta[charset]")){ const m = document.createElement("meta"); m.setAttribute("charset", "utf-8"); head.prepend(m); }
+  if(head && !head.querySelector("meta[name=viewport]")){ const v = document.createElement("meta"); v.name = "viewport"; v.content = "width=device-width,initial-scale=1"; head.appendChild(v); }
+  return "<!DOCTYPE html>\n" + c.outerHTML;
+} catch(e){ return ""; } })();
+const MARK = "[/*LIB" + "RARY*/]";
+const LIBRARY = [{"title":"Me and my family","desc":"Me and my family (Write about you and your family)","prompt":"Write a short text for your English teacher about you and your family.\nTell her:\n1) your name and how old you are\n2) who is in your family\n3) something a person in your family can do\n4) what you like to do together\nWrite 25–40 words.","promptGreek":"Γράψε ένα σύντομο κείμενο για την καθηγήτριά σου στα Αγγλικά για σένα και την οικογένειά σου.\nΠες της:\n1) πώς λέγεσαι και πόσο χρονών είσαι\n2) ποιος είναι στην οικογένειά σου\n3) κάτι που μπορεί να κάνει ένας από την οικογένειά σου\n4) τι σας αρέσει να κάνετε μαζί\nΓράψε 25–40 λέξεις.","points":[{"icon":"👦","text":"your name and age","greek":"το όνομα και η ηλικία σου","keywords":["my name is","name","i am","i'm","years old","eight","nine","ten","eleven","old"],"frames":[{"before":"My name is","after":".","options":["Nikos","Maria","Elena"]},{"before":"I am","after":"years old.","options":["eight","nine","ten"]}],"build":{"answer":["I","am","nine","years","old"],"extra":["is","year"],"full":"I am nine years old.","greek":"Είμαι εννέα χρονών."}},{"icon":"👨‍👩‍👧","text":"who is in your family","greek":"ποιος είναι στην οικογένειά σου","keywords":["i have got","have got","has got","mum","dad","mother","father","brother","sister","grandma","grandpa","parents","family","there are","people"],"frames":[{"before":"I have got","after":".","options":["a brother","a sister","two cousins"]},{"before":"In my family there are","after":".","options":["four people","five people","three people"]}],"build":{"answer":["I","have","got","a","little","sister"],"extra":["has","am"],"full":"I have got a little sister.","greek":"Έχω μια μικρή αδελφή."}},{"icon":"🎸","text":"something a person in your family can do","greek":"κάτι που μπορεί να κάνει ένας από την οικογένειά σου","keywords":["can","cook","sing","swim","play","draw","run","dance","drive","football","guitar","help","my mum","my dad"],"frames":[{"before":"My mum can","after":".","options":["cook well","sing","swim"]},{"before":"My dad can","after":".","options":["run fast","play football","draw"]}],"build":{"answer":["My","mum","can","play","the","guitar"],"extra":["plays","cans"],"full":"My mum can play the guitar.","greek":"Η μαμά μου μπορεί να παίζει κιθάρα."}},{"icon":"🍕","text":"what you like to do together","greek":"τι σας αρέσει να κάνετε μαζί","keywords":["we like","we","together","play","watch","go","park","beach","games","football","films","eat","pizza","weekend","saturday","sunday"],"frames":[{"before":"On Saturdays we","after":".","options":["play games","go to the park","watch films"]},{"before":"We like","after":"together.","options":["playing football","watching TV","going to the beach"]}],"build":{"answer":["We","like","to","eat","pizza"],"extra":["likes","eats"],"full":"We like to eat pizza.","greek":"Μας αρέσει να τρώμε πίτσα."}}],"openWords":["hello","hi","my name is","i am","this is my family","let me tell you","i want to tell you"],"closeWords":["i love my family","that is my family","i love them","we are happy","this is all","bye","thank you"],"paragraphs":1,"toolkit":{"words":[{"en":"my name is","gr":"με λένε"},{"en":"years old","gr":"χρονών"},{"en":"have got","gr":"έχω"},{"en":"little sister","gr":"μικρή αδελφή"},{"en":"can play","gr":"μπορώ να παίζω"},{"en":"the guitar","gr":"η κιθάρα"},{"en":"like to eat","gr":"μου αρέσει να τρώω"},{"en":"pizza","gr":"πίτσα"},{"en":"together","gr":"μαζί"},{"en":"family","gr":"οικογένεια"}],"gaps":[{"text":"My name ___ Nikos.","options":["is","am","are"],"answer":"is","greek":"Με λένε Νίκο.","why":""},{"text":"I am nine ___ old.","options":["years","year","age"],"answer":"years","greek":"Είμαι εννέα χρονών.","why":""},{"text":"I have ___ a little sister.","options":["got","get","gots"],"answer":"got","greek":"Έχω μια μικρή αδελφή.","why":""},{"text":"My mum can ___ the guitar.","options":["play","plays","playing"],"answer":"play","greek":"Η μαμά μου μπορεί να παίζει κιθάρα.","why":""}],"grammar":{"title":"have got and can","rule":"Με I, you, we, they λέμε have got: I have got a brother.\nΜε he, she, my mum λέμε has got: My mum has got a car.\nΜετά το can βάζουμε το ρήμα όπως είναι, χωρίς -s και χωρίς to: She can swim.\nΜετά το we, I, you, they το ρήμα δεν παίρνει -s: We like pizza.","items":[{"text":"I ___ got a dog.","options":["have","has","am"],"answer":"have","greek":"","why":"Με το I λέμε have got."},{"text":"My dad ___ got a car.","options":["has","have","is"],"answer":"has","greek":"","why":"Με το my dad (he) λέμε has got."},{"text":"My mum can ___ well.","options":["cook","cooks","cooking"],"answer":"cook","greek":"","why":"Μετά το can το ρήμα μένει όπως είναι."},{"text":"We ___ to eat pizza.","options":["like","likes","liking"],"answer":"like","greek":"","why":"Με το we το ρήμα δεν παίρνει -s."},{"text":"My sister can ___ fast.","options":["run","runs","to run"],"answer":"run","greek":"","why":"Μετά το can: ρήμα χωρίς -s και χωρίς to."}]},"errors":[{"wrong":"I have nine years.","right":"I am nine years old.","distract":"I have nine years old.","why":"Για την ηλικία λέμε I am ... years old, όχι I have."},{"wrong":"I am have a sister.","right":"I have got a sister.","distract":"I has got a sister.","why":"Δεν βάζουμε am μαζί με have. Λέμε I have got."},{"wrong":"My mum can plays the guitar.","right":"My mum can play the guitar.","distract":"My mum can to play the guitar.","why":"Μετά το can: ρήμα χωρίς -s και χωρίς to."},{"wrong":"We like eat pizza.","right":"We like to eat pizza.","distract":"We likes to eat pizza.","why":"Λέμε like to + ρήμα, και με το we δεν βάζουμε -s."}],"phrases":[{"name":"Ξεκινάω","items":["Hello!","My name is ...","I am ... years old."]},{"name":"Μιλάω για την οικογένειά μου","items":["I have got ...","In my family there are ...","My mum can ..."]},{"name":"Λέω τι κάνουμε μαζί","items":["We like to ...","On Saturdays we ...","We ... together."]},{"name":"Τελειώνω","items":["I love my family!","This is my family.","We are happy."]}]},"distractors":[{"icon":"🐶","text":"your pet","greek":"το κατοικίδιό σου"},{"icon":"🏠","text":"your house","greek":"το σπίτι σου"}],"stretch":[{"base":"I have got a sister.","options":[{"text":"I have got a sister and she is seven years old.","ok":true,"why":""},{"text":"I have got a sister and she are seven years old.","ok":false,"why":"Με το she λέμε is, όχι are."},{"text":"I has got a sister and she is seven years old.","ok":false,"why":"Με το I λέμε have got, όχι has got."}]},{"base":"My dad can cook.","options":[{"text":"My dad can cook very well.","ok":true,"why":""},{"text":"My dad can cooks very well.","ok":false,"why":"Μετά το can το ρήμα δεν παίρνει -s."},{"text":"My dad can to cook very well.","ok":false,"why":"Μετά το can δεν βάζουμε to."}]}],"linkers":[{"text":"I have got a dog ___ a cat.","options":["and","but","because"],"answer":"and","greek":"Έχω ένα σκύλο και μια γάτα."},{"text":"I can swim, ___ I can't sing.","options":["but","because","and"],"answer":"but","greek":"Μπορώ να κολυμπάω, αλλά δεν μπορώ να τραγουδάω."},{"text":"I like Sundays ___ we are all at home.","options":["because","but","and"],"answer":"because","greek":"Μου αρέσουν οι Κυριακές επειδή είμαστε όλοι στο σπίτι."}],"openings":[{"text":"Hello! My name is Nikos.","ok":true,"why":""},{"text":"Dear Sir or Madam,","ok":false,"why":"Είναι πολύ επίσημο για ένα παιδικό κείμενο στην καθηγήτρια."},{"text":"I love my family!","ok":false,"why":"Αυτό είναι κατάλληλο για το τέλος, όχι για την αρχή."}],"closings":[{"text":"I love my family!","ok":true,"why":""},{"text":"Hello! My name is Nikos.","ok":false,"why":"Αυτό είναι αρχή, όχι τέλος."},{"text":"Yours faithfully,","ok":false,"why":"Είναι πολύ επίσημο και δεν ταιριάζει εδώ."}],"model":"Hello! My name is Nikos and I am nine years old. I have got a little sister. My mum can play the guitar. We like to eat pizza together. I love my family!","modelGreek":"Γεια σας! Με λένε Νίκο και είμαι εννέα χρονών. Έχω μια μικρή αδελφή. Η μαμά μου μπορεί να παίζει κιθάρα. Μας αρέσει να τρώμε πίτσα μαζί. Αγαπώ την οικογένειά μου!","id":"t1795976671795","task":"311","level":"EA","topic":"Write about you and your family","kind":"Me and my family","words":"25–40","book":"","page":""}];
+const IS_STU = LIBRARY.length > 0;
+let PREVIEW = false;   // teacher's "Student view"
+// the practice versions students get: the built-in list on the student page, the linked versions in the preview
+const SET_MARK = "{}/*SET" + "TINGS*/";
+const SETTINGS = {"pass":12,"wbApi":"https://script.google.com/macros/s/AKfycbzcJqzhkJSf_qmzOd_Sgh2QtQbLVWiG8U_QxYSmg-wGV3sJQ_OOVAWR4IJtgDzu-bWR/exec","school":[{"no":"112","level":"EJAB","type":"Me and my pet","unit":"Portfolio 1"},{"no":"118","level":"EJAB","type":"My colour","unit":"Portfolio 2"},{"no":"129","level":"EJAB","type":"P3","unit":"Portfolio 3"},{"no":"134","level":"EJAB","type":"P4","unit":"Portfolio 4"},{"no":"143","level":"EJAB","type":"P5","unit":"Portfolio 5"},{"no":"148","level":"EJAB","type":"P6","unit":"Portfolio 6"},{"no":"159","level":"EJAB","type":"My hero","unit":"Portfolio 7"},{"no":"164","level":"EJAB","type":"I can","unit":"Portfolio 8"},{"no":"173","level":"EJAB","type":"I'm wearing","unit":"Portfolio 9"},{"no":"178","level":"EJAB","type":"On the farm","unit":"Portfolio 10"},{"no":"187","level":"EJAB","type":"My meal","unit":"Portfolio 11"},{"no":"191","level":"EJAB","type":"P12","unit":"Portfolio 12"},{"no":"311","level":"EA","type":"Me and my family","unit":"Lesson 5"},{"no":"324","level":"EA","type":"My hobbies","unit":"Lesson 10"},{"no":"336","level":"EA","type":"My home","unit":"Lesson 15"},{"no":"347","level":"EA","type":"The new playground","unit":"Lesson 19"},{"no":"348","level":"EA","type":"My school","unit":"Lesson 20"},{"no":"359","level":"EA","type":"My favourite food","unit":"Lesson 25"},{"no":"368","level":"EA","type":"A story","unit":"Lesson 30"},{"no":"373","level":"EA","type":"My best friend","unit":"Writing Booklet 1"},{"no":"374","level":"EA","type":"Sports at my school","unit":"Writing Booklet 2"},{"no":"375","level":"EA","type":"My dream house","unit":"Writing Booklet 3"},{"no":"376","level":"EA","type":"My favourite day at school","unit":"Writing Booklet 4"},{"no":"377","level":"EA","type":"A chocolate cookie recipe","unit":"Writing Booklet 5"},{"no":"510","level":"EB","type":"Email/A town","unit":"Lesson 5"},{"no":"522","level":"EB","type":"Nick learns a lesson","unit":"Lesson 9"},{"no":"523","level":"EB","type":"A wild animal","unit":"Lesson 10"},{"no":"534","level":"EB","type":"Email/Advice","unit":"Lesson 15"},{"no":"545","level":"EB","type":"Norway","unit":"Lesson 18"},{"no":"546","level":"EB","type":"Inviting on a day trip","unit":"Lesson 20"},{"no":"556","level":"EB","type":"My dream job","unit":"Lesson 25"},{"no":"574","level":"EB","type":"A place in town","unit":"Project 1"},{"no":"575","level":"EB","type":"The environment","unit":"Project 2"},{"no":"576","level":"EB","type":"Be happy","unit":"Project 3"},{"no":"577","level":"EB","type":"A review of a place","unit":"Project 4"},{"no":"578","level":"EB","type":"One's job","unit":"Project 5"},{"no":"708","level":"EA1","type":"Article: A person I know","unit":"Lesson 1a"},{"no":"709","level":"EA1","type":"Blog: My blog","unit":"Lesson 1e"},{"no":"720","level":"EA1","type":"A Fact File:Chameleon/Sea creature","unit":"Lesson 2d"},{"no":"721","level":"EA1","type":"Article: My City","unit":"Lesson 2e"},{"no":"732","level":"EA1","type":"Blog: Learning the English Language","unit":"Lesson 3b"},{"no":"733","level":"EA1","type":"Letter: Giving News","unit":"Lesson 3e"},{"no":"744","level":"EA1","type":"Blog: A story","unit":"Lesson 4a"},{"no":"745","level":"EA1","type":"Story: An adventure","unit":"Lesson 4e"},{"no":"756","level":"EA1","type":"Essay: Advantages & Disadvantages","unit":"Lesson 5e"},{"no":"768","level":"EA1","type":"Post: Asking for/Giving advice","unit":"Lesson 6b"},{"no":"769","level":"EA1","type":"Email: Apologising","unit":"Lesson 6e"},{"no":"1106","level":"EA2","type":"Email (news/requests)","unit":"M1/M3"},{"no":"1116","level":"EA2","type":"A story","unit":"M2"},{"no":"1126","level":"EA2","type":"Email (news/requests)","unit":"M3"},{"no":"1136","level":"EA2","type":"Describe a place","unit":"M4"},{"no":"1146","level":"EA2","type":"Email (advice)","unit":"M5"},{"no":"1156","level":"EA2","type":"Email (suggestions)","unit":"M6"},{"no":"1166","level":"EA2","type":"Essay (for and against)","unit":"M7"},{"no":"1175","level":"EA2","type":"Describe a device","unit":"M8"},{"no":"1184","level":"EA2","type":"Essay (opinion)","unit":"M9/M11"},{"no":"1374","level":"EA2","type":"Writing","unit":"EXAM"},{"no":"1501","level":"EB1","type":"News about me","unit":""},{"no":"1502","level":"EB1","type":"Suggestions/Advice","unit":""},{"no":"1503","level":"EB1","type":"Course application","unit":""},{"no":"1504","level":"EB1","type":"Job application","unit":""},{"no":"1505","level":"EB1","type":"Giving/Asking for info","unit":""},{"no":"1506","level":"EB1","type":"Complaint","unit":""},{"no":"1507","level":"EB1","type":"Apologize/Thank/Accept/Refuse/Invite","unit":""},{"no":"1508","level":"EB1","type":"Article/To the Editor","unit":""},{"no":"1509","level":"EB1","type":"Opinion","unit":""},{"no":"1510","level":"EB1","type":"For and Against","unit":""},{"no":"1511","level":"EB1","type":"Solutions to problems","unit":""},{"no":"1512","level":"EB1","type":"Proposal/Suggestions","unit":""},{"no":"1513","level":"EB1","type":"Event Description","unit":""},{"no":"1514","level":"EB1","type":"Person Description","unit":""},{"no":"1515","level":"EB1","type":"Place Description","unit":""},{"no":"1516","level":"EB1","type":"Transactional letter","unit":""},{"no":"1517","level":"EB1","type":"Review","unit":""},{"no":"1518","level":"EB1","type":"Report","unit":""},{"no":"1519","level":"EB1","type":"Story","unit":""},{"no":"1801","level":"EB12","type":"News about me","unit":"I1"},{"no":"1802","level":"EB12","type":"Suggestions/Advice","unit":"L1"},{"no":"1803","level":"EB12","type":"Course application","unit":"IE3B"},{"no":"1804","level":"EB12","type":"Job application","unit":"IE3A"},{"no":"1805","level":"EB12","type":"Giving/Asking for info","unit":""},{"no":"1806","level":"EB12","type":"Complaint","unit":"IE4A\\IE4B"},{"no":"1807","level":"EB12","type":"Apologize/Thank/Accept/Refuse/Invite","unit":""},{"no":"1808","level":"EB12","type":"Article/To the Editor","unit":"I6"},{"no":"1809","level":"EB12","type":"Opinion","unit":"L6\\I8\\I9\\I10\\I11\\I12"},{"no":"1810","level":"EB12","type":"For and Against","unit":"L4\\I5"},{"no":"1811","level":"EB12","type":"Solutions to problems","unit":""},{"no":"1812","level":"EB12","type":"Proposal/Suggestions","unit":"L3\\I7"},{"no":"1813","level":"EB12","type":"Event Description","unit":"I3"},{"no":"1814","level":"EB12","type":"Person Description","unit":"I2"},{"no":"1815","level":"EB12","type":"Place Description","unit":"I4"},{"no":"1816","level":"EB12","type":"Transactional letter","unit":""},{"no":"1817","level":"EB12","type":"Review","unit":"L5"},{"no":"1818","level":"EB12","type":"Report","unit":""},{"no":"1819","level":"EB12","type":"Story","unit":"L2\\IE1\\IE2"},{"no":"1820","level":"EB12","type":"Summary of a Text","unit":""},{"no":"2101","level":"EB2","type":"News about me","unit":""},{"no":"2102","level":"EB2","type":"Suggestions/Advice","unit":""},{"no":"2103","level":"EB2","type":"Course application","unit":""},{"no":"2104","level":"EB2","type":"Job application","unit":""},{"no":"2105","level":"EB2","type":"Giving/Asking for info","unit":""},{"no":"2106","level":"EB2","type":"Complaint","unit":""},{"no":"2107","level":"EB2","type":"Apologize/Thank/Accept/Refuse/Invite","unit":""},{"no":"2108","level":"EB2","type":"Article/To the Editor","unit":""},{"no":"2109","level":"EB2","type":"Opinion","unit":""},{"no":"2110","level":"EB2","type":"For and Against","unit":""},{"no":"2111","level":"EB2","type":"Solutions to problems","unit":""},{"no":"2112","level":"EB2","type":"Proposal/Suggestions","unit":""},{"no":"2113","level":"EB2","type":"Event Description","unit":""},{"no":"2114","level":"EB2","type":"Person Description","unit":""},{"no":"2115","level":"EB2","type":"Place Description","unit":""},{"no":"2116","level":"EB2","type":"Transactional letter","unit":""},{"no":"2117","level":"EB2","type":"Review","unit":""},{"no":"2118","level":"EB2","type":"Report","unit":""},{"no":"2119","level":"EB2","type":"Story","unit":""},{"no":"2501","level":"EC12","type":"News about me","unit":""},{"no":"2502","level":"EC12","type":"Suggestions/Advice","unit":""},{"no":"2503","level":"EC12","type":"Course application","unit":""},{"no":"2504","level":"EC12","type":"Job application","unit":""},{"no":"2505","level":"EC12","type":"Giving/Asking for info","unit":""},{"no":"2506","level":"EC12","type":"Complaint","unit":""},{"no":"2507","level":"EC12","type":"Apologize/Thank/Accept/Refuse/Invite","unit":""},{"no":"2508","level":"EC12","type":"Article/To the Editor","unit":""},{"no":"2509","level":"EC12","type":"Opinion","unit":""},{"no":"2510","level":"EC12","type":"For and Against","unit":""},{"no":"2511","level":"EC12","type":"Solutions to problems","unit":""},{"no":"2512","level":"EC12","type":"Proposal/Suggestions","unit":""},{"no":"2513","level":"EC12","type":"Event Description","unit":""},{"no":"2514","level":"EC12","type":"Person Description","unit":""},{"no":"2515","level":"EC12","type":"Place Description","unit":""},{"no":"2516","level":"EC12","type":"Transactional letter","unit":""},{"no":"2517","level":"EC12","type":"Review","unit":""},{"no":"2518","level":"EC12","type":"Report","unit":""},{"no":"2519","level":"EC12","type":"Story","unit":""},{"no":"2520","level":"EC12","type":"Summary of a Text","unit":""},{"no":"3038","level":"DA","type":"P3","unit":"Portfolio/WP3:"},{"no":"3039","level":"DA","type":"P4","unit":"Portfolio/WP4:"},{"no":"3040","level":"DA","type":"P5","unit":"Portfolio/WP5:"},{"no":"3041","level":"DA","type":"P6","unit":"Portfolio/WP6:"},{"no":"3042","level":"DA","type":"P7","unit":"Portfolio/WP7:"},{"no":"3043","level":"DA","type":"P8","unit":"Portfolio/WP8:"},{"no":"3044","level":"DA","type":"P9","unit":"Portfolio/WP9:"},{"no":"3045","level":"DA","type":"P10","unit":"Portfolio/WP10:"},{"no":"3046","level":"DA","type":"Hallo Denis","unit":"Portfolio/WL8:"},{"no":"3241","level":"DB","type":"P1","unit":"Portfolio/WP1:"},{"no":"3242","level":"DB","type":"P2","unit":"Portfolio/WP2:"},{"no":"3243","level":"DB","type":"P3","unit":"Portfolio/WP3:"},{"no":"3244","level":"DB","type":"P4","unit":"Portfolio/WP4:"},{"no":"3245","level":"DB","type":"P5","unit":"Portfolio/WP5:"},{"no":"3246","level":"DB","type":"P6","unit":"Portfolio/WP6:"},{"no":"3247","level":"DB","type":"P7","unit":"Portfolio/WP7:"},{"no":"3248","level":"DB","type":"P8","unit":"Portfolio/WP8:"},{"no":"3249","level":"DB","type":"Meine Wohnung","unit":"Schreiben/WL1:"},{"no":"3250","level":"DB","type":"Bauchschmerzen","unit":"Schreiben/WL2:"},{"no":"3251","level":"DB","type":"Eine Person","unit":"Schreiben/WL3:"},{"no":"3252","level":"DB","type":"Ein Montag","unit":"Schreiben/WL6:"},{"no":"3447","level":"DA1","type":"E-Mail - Ferienjobs","unit":"Schreiben/WM11:"},{"no":"3448","level":"DA1","type":"SMS - 2 Nachrichten","unit":"Schreiben/WM21:"},{"no":"3449","level":"DA1","type":"E-Mail - Ferien","unit":"Schreiben/WA22:"},{"no":"3450","level":"DA1","type":"E-Mail - Meine Wohnung","unit":"Schreiben/WM31:"},{"no":"3451","level":"DA1","type":"Meine Lieblingsjahreszeit","unit":"Schreiben/WM41:"},{"no":"3452","level":"DA1","type":"E-Mail - In die Berge","unit":"Schreiben/WM42:"},{"no":"3453","level":"DA1","type":"E-Mail-Karaoke Party","unit":"Schreiben/WM51:"},{"no":"3454","level":"DA1","type":"Ein Fest","unit":"Schreiben/WA61:"},{"no":"3455","level":"DA1","type":"Eine Person","unit":"Schreiben/WA62:"},{"no":"3456","level":"DA1","type":"E-Mail-Eine Schulband","unit":"Schreiben/WM71:"},{"no":"3457","level":"DA1","type":"E-Mail-Der Schüleraustausch","unit":"Schreiben/WM81:"},{"no":"3458","level":"DA1","type":"Schreiben","unit":"A2"},{"no":"3608","level":"DA2","type":"Meine beste Reise","unit":"MLektion 1-Seite 9"},{"no":"3609","level":"DA2","type":"Der Wetterbericht","unit":"MLektion 1-Seite 19"},{"no":"3610","level":"DA2","type":"Die Schweiz","unit":"ALektion 1-Seite 5"},{"no":"3621","level":"DA2","type":"Auf dem Land oder in der Stadt","unit":"MLektion 2-Seite 23"},{"no":"3622","level":"DA2","type":"Die beste Wohnungsanzeige für Sophia","unit":"MLektion 2-Seite 27"},{"no":"3623","level":"DA2","type":"Eine Wohnung fürs Austauschjahr","unit":"MLektion2-Seite 31"},{"no":"3634","level":"DA2","type":"Freizeit","unit":"MLektion 3-Seite 35"},{"no":"3635","level":"DA2","type":"Jugendzentren","unit":"MLektion 3-Seite 37"},{"no":"3636","level":"DA2","type":"M41","unit":"MLektion 3-Seite 41"},{"no":"3647","level":"DA2","type":"Blog: Wie wichtig ist Freundschaft?","unit":"MLektion 4-Seite 49"},{"no":"3648","level":"DA2","type":"Blog: Wie haben Sie letzte Weihnachten & Silvester verbracht?","unit":"MLektion 4-Seite 53"},{"no":"3649","level":"DA2","type":"Mein bester Freund","unit":"MLektion 4-Seite 55"},{"no":"3662","level":"DA2","type":"Was sollen sie tun?","unit":"MLektion 5-Seite 60"},{"no":"3663","level":"DA2","type":"Was dürfen Sie (nicht)?","unit":"MLektion 5-Seite 65"},{"no":"3664","level":"DA2","type":"Writing","unit":""},{"no":"3676","level":"DA2","type":"Mahlzeiten","unit":"MLektion 6-Seite 73"},{"no":"3677","level":"DA2","type":"Ein Rezept","unit":"MLektion 6-Seite 75"},{"no":"3678","level":"DA2","type":"Writing","unit":""},{"no":"3686","level":"DA2","type":"Writing","unit":""},{"no":"3687","level":"DA2","type":"Schreiben","unit":"LAAS"},{"no":"3806","level":"DB1","type":"Zuhause","unit":"Schreiben/WN11:"},{"no":"3807","level":"DB1","type":"Schulkammerad","unit":"Schreiben/WN12:"},{"no":"3818","level":"DB1","type":"Schulschwierigkeiten","unit":"Schreiben/WN23:"},{"no":"3827","level":"DB1","type":"Alltag","unit":"Schreiben/WN31:"},{"no":"3837","level":"DB1","type":"Umzug","unit":"Schreiben/WN41:"},{"no":"3847","level":"DB1","type":"Besuch bei uns","unit":"Schreiben/WN51:"},{"no":"3857","level":"DB1","type":"Fahrradrallye","unit":"Schreiben/WN61:"},{"no":"3858","level":"DB1","type":"Hotelreservierung","unit":"Schreiben/WN62:"},{"no":"3883","level":"DB1","type":"Omas Krankheit","unit":"Schreiben/WN81:"},{"no":"3895","level":"DB1","type":"Freundschaft","unit":"Schreiben/WN91:"},{"no":"3896","level":"DB1","type":"Schueleraustausch","unit":"Schreiben/WN92:"},{"no":"3908","level":"DB1","type":"Fernsehen","unit":"Schreiben/WN101:"},{"no":"3909","level":"DB1","type":"Handys","unit":"Schreiben/WN102:"}]};
+let settings = Object.assign({pass:12, stuUrl:"https://skool-stavros.github.io/writing-builder/", desc:{}, num:{}, school:[], wbApi:"", registerId:"", gradebookId:"", tasksSheet:"", sheetId:""}, (() => { try { return JSON.parse(localStorage.getItem("skool-wb-settings")) || {}; } catch(e){ return {}; } })(), IS_STU ? SETTINGS : {});
+const fixIds = () => { if(settings.sheetId === "") settings.sheetId = ""; };   // writing marks have their own file now
+fixIds();
+const passMark = () => +settings.pass || 12;
+const descOf = t => (t && ((settings.desc || {})[t.id] || t.desc || t.title)) || "";
+const STORE = "skool-wb-tasks", RES = "skool-wb-marks";
+
+/* ---------- levels ---------- */
+const langOf = level => level.startsWith("D") ? "de" : "en";
+function levelInfo(code){
+  const lang = langOf(code) === "de" ? "German" : "English";
+  const lv = code.slice(1);
+  const desc = {
+    JAB:"first-year beginners, young children: tiny sentences of 3–5 words, very basic words only",
+    A:"second-year beginners, children about 8–11: short sentences of 3–7 words, simple everyday vocabulary, present simple, have got, can",
+    B:"third-year beginners (pre-A1), children about 8–11: short sentences of 4–8 words, simple everyday vocabulary",
+    A1:"CEFR A1", A2:"CEFR A2 (like A2 Key)", B1:"CEFR B1 (like B1 Preliminary)", B12:"CEFR B1–B2", B2:"CEFR B2 (like B2 First)",
+    C1:"CEFR C1", C12:"CEFR C1–C2", C2:"CEFR C2"
+  }[lv] || lv;
+  return {lang, desc};
+}
+const WORDS = {JAB:"15–25", A:"25–40", B:"30–45", A1:"35–50", A2:"35–50", B1:"about 100", B12:"120–150", B2:"140–190", C1:"220–260", C12:"240–280", C2:"240–280"};
+const LINKERS = {
+  en: lv => /^(JAB|A|B)$/.test(lv) ? "and, but, because" : /^A/.test(lv) ? "and, but, because, so, or, also, then" : "and, but, because, so, although, however, which, when, while, as well as",
+  de: lv => /^(JAB|A|B)$/.test(lv) ? "und, aber, denn" : /^A/.test(lv) ? "und, aber, denn, oder, dann, weil" : "und, aber, denn, weil, dass, obwohl, wenn, deshalb"
+};
+function range(t){
+  const n = String(t.words || "").match(/\d+/g) || [];
+  if(n.length >= 2) return [+n[0], +n[1]];
+  if(n.length === 1) return [Math.round(n[0] * .8), Math.round(n[0] * 1.2)];
+  return [25, 40];
+}
+
+/* ---------- built-in examples (work without Claude) ---------- */
+const TK_EA = {
+  words:[{en:"brother", gr:"αδερφός"},{en:"sister", gr:"αδερφή"},{en:"grandma", gr:"γιαγιά"},{en:"cousin", gr:"ξάδερφος / ξαδέρφη"},{en:"funny", gr:"αστείος"},{en:"kind", gr:"καλός, ευγενικός"},{en:"tall", gr:"ψηλός"},{en:"play together", gr:"παίζουμε μαζί"}],
+  gaps:[
+    {text:"I ___ ten years old.", options:["am","is","have"], answer:"am", greek:"Είμαι δέκα χρονών."},
+    {text:"I have ___ a little sister.", options:["got","get","gets"], answer:"got", greek:"Έχω μια μικρή αδερφή."},
+    {text:"My brother ___ twelve.", options:["is","am","are"], answer:"is", greek:"Ο αδερφός μου είναι δώδεκα."},
+    {text:"My mum and dad ___ very kind.", options:["are","is","am"], answer:"are", greek:"Η μαμά και ο μπαμπάς μου είναι πολύ καλοί."}],
+  grammar:{title:"have got / has got · his / her",
+    rule:"I, you, we, they → have got: I have got a cousin.\nhe, she, it → has got: My sister has got long hair.\nhis = του (για αγόρι ή άντρα) · her = της (για κορίτσι ή γυναίκα).",
+    items:[
+      {text:"My sister ___ got long hair.", options:["has","have","is"], answer:"has", why:"she → has got."},
+      {text:"I ___ got two cousins.", options:["have","has","am"], answer:"have", why:"I → have got."},
+      {text:"This is my brother. ___ name is Kostas.", options:["His","Her","My"], answer:"His", why:"Για αγόρι λέμε his."},
+      {text:"This is my grandma. ___ name is Anna.", options:["Her","His","Its"], answer:"Her", why:"Για γυναίκα λέμε her."}]},
+  errors:[
+    {wrong:"I have ten years.", right:"I am ten years old.", distract:"I have ten years old.", why:"Την ηλικία τη λέμε με am: I am ten (years old)."},
+    {wrong:"My father he is tall.", right:"My father is tall.", distract:"My father he tall.", why:"Δεν βάζουμε he μετά το My father."},
+    {wrong:"We are four in my family.", right:"There are four people in my family.", distract:"There is four people in my family.", why:"Λέμε: There are … people in my family."}],
+  phrases:[
+    {name:"Ξεκινάω", items:["Hi Sam!","Hello!"]},
+    {name:"Ρωτάω τον φίλο μου", items:["What about you?","Have you got any brothers or sisters?"]},
+    {name:"Τελειώνω", items:["Write back soon!","Bye for now!"]}]
+};
+const TK_B2 = {
+  words:[{en:"concentrate on", gr:"συγκεντρώνομαι σε"},{en:"get distracted", gr:"μου αποσπάται η προσοχή"},{en:"work at your own pace", gr:"δουλεύω με τον δικό μου ρυθμό"},{en:"share ideas", gr:"μοιράζομαι ιδέες"},{en:"learn from each other", gr:"μαθαίνουμε ο ένας από τον άλλον"},{en:"waste time", gr:"χάνω χρόνο"},{en:"stay motivated", gr:"κρατάω το κίνητρό μου"},{en:"a quiet environment", gr:"ένα ήσυχο περιβάλλον"},{en:"work as a team", gr:"δουλεύω ομαδικά"},{en:"a drawback", gr:"ένα μειονέκτημα"}],
+  gaps:[
+    {text:"It is easy to get ___ when your friends are chatting.", options:["distracted","distracting","distraction"], answer:"distracted", greek:"Εύκολα σου αποσπάται η προσοχή όταν οι φίλοι σου κουβεντιάζουν."},
+    {text:"Studying alone allows you to work at your own ___.", options:["pace","way","step"], answer:"pace", greek:"Το διάβασμα μόνος σου σού επιτρέπει να δουλεύεις με τον δικό σου ρυθμό."},
+    {text:"Group members can ___ ideas and help each other.", options:["share","divide","separate"], answer:"share", greek:"Τα μέλη της ομάδας μπορούν να μοιράζονται ιδέες και να βοηθούν ο ένας τον άλλον."},
+    {text:"Chatting in a group often makes students ___ time.", options:["waste","spoil","throw"], answer:"waste", greek:"Η κουβέντα στην ομάδα συχνά κάνει τους μαθητές να χάνουν χρόνο."}],
+  grammar:{title:"although / despite / however · more … than",
+    rule:"although + ολόκληρη πρόταση: Although it is noisy, …\ndespite + ουσιαστικό ή -ing: Despite the noise, … / Despite being noisy, …\nhowever στην αρχή νέας πρότασης, με κόμμα: … . However, …\nΜεγάλα επίθετα: more effective than (όχι more better).\nΩς υποκείμενο: Studying alone is …",
+    items:[
+      {text:"___ the noise, I managed to finish my homework.", options:["Despite","Although","However"], answer:"Despite", why:"Despite + ουσιαστικό (the noise)."},
+      {text:"___ I like my friends, I study better alone.", options:["Although","Despite","However"], answer:"Although", why:"Although + ολόκληρη πρόταση."},
+      {text:"Group study is fun. ___, it is not always effective.", options:["However","Although","Despite"], answer:"However", why:"However στην αρχή νέας πρότασης, με κόμμα."},
+      {text:"Studying alone is ___ than studying in a group.", options:["more effective","more effectiver","most effective"], answer:"more effective", why:"Μεγάλα επίθετα: more + επίθετο + than."},
+      {text:"___ in a group can be very motivating.", options:["Studying","Study","To studying"], answer:"Studying", why:"Ως υποκείμενο βάζουμε -ing: Studying …"}]},
+  errors:[
+    {wrong:"I am agree that studying alone is better.", right:"I agree that studying alone is better.", distract:"I am agreed that studying alone is better.", why:"Το agree είναι ρήμα: I agree, όχι I am agree."},
+    {wrong:"We discussed about the problem in class.", right:"We discussed the problem in class.", distract:"We discussed for the problem in class.", why:"discuss + αντικείμενο, χωρίς about."},
+    {wrong:"Group study is more better for some students.", right:"Group study is better for some students.", distract:"Group study is most better for some students.", why:"Το better είναι ήδη συγκριτικός: όχι more better."},
+    {wrong:"Despite it is noisy, I like group study.", right:"Although it is noisy, I like group study.", distract:"Despite of it is noisy, I like group study.", why:"Με ολόκληρη πρόταση βάζουμε although, όχι despite."}],
+  phrases:[
+    {name:"Γνώμη", items:["In my opinion,","I strongly believe that","Personally,"]},
+    {name:"Προσθέτω", items:["Furthermore,","Another point to consider is","In addition,"]},
+    {name:"Αντίθεση", items:["On the other hand,","However,"]},
+    {name:"Συμπέρασμα", items:["In conclusion,","To sum up,"]}]
+};
+
+const EXAMPLE = {
+  id:"example-ea-family", example:true, task:"", level:"EA", topic:"me and my family", kind:"email to a new e-friend", words:"25–40", book:"", page:"",
+  title:"Me and my family", desc:"Email to Sam about my family",
+  prompt:"Write an email to your new e-friend, Sam. Tell Sam: your name and age, who is in your family, what they are like and what you do together. Write 25–40 words.",
+  promptGreek:"Γράψε ένα email στον καινούριο σου φίλο, τον Sam. Πες του: το όνομα και την ηλικία σου, ποιοι είναι στην οικογένειά σου, πώς είναι και τι κάνετε μαζί. Γράψε 25–40 λέξεις.",
+  points:[
+    {icon:"👋", text:"your name and age", greek:"το όνομα και την ηλικία σου", keywords:["name","years old","i'm","i am"],
+     frames:[{before:"My name is", after:".", options:["Nikos","Maria","Eleni"]},{before:"I am", after:"years old.", options:["nine","ten","eleven"]}],
+     build:{answer:["I","am","ten","years","old"], extra:["is","have"], full:"I am ten years old.", greek:"Είμαι δέκα χρονών."}},
+    {icon:"👨‍👩‍👧", text:"who is in your family", greek:"ποιοι είναι στην οικογένειά σου", keywords:["mum","dad","mother","father","brother","sister","family","parents","grandma","grandpa","baby"],
+     frames:[{before:"There are", after:"people in my family.", options:["three","four","five"]},{before:"I have got", after:".", options:["a brother","a sister","two brothers","a baby sister"]}],
+     build:{answer:["I","have","got","a","little","sister"], extra:["has","sisters"], full:"I have got a little sister.", greek:"Έχω μια μικρή αδερφή."}},
+    {icon:"😊", text:"what they are like", greek:"πώς είναι", keywords:["funny","kind","nice","tall","short","friendly","clever","cute","naughty","great","lovely","happy","beautiful","strong"],
+     frames:[{before:"My mum is", after:".", options:["kind","funny","tall"]},{before:"My", after:".", options:["dad is funny","brother is naughty","sister is cute"]}],
+     build:{answer:["My","dad","is","tall","and","funny"], extra:["are","am"], full:"My dad is tall and funny.", greek:"Ο μπαμπάς μου είναι ψηλός και αστείος."}},
+    {icon:"⚽", text:"what you do together", greek:"τι κάνετε μαζί", keywords:["together","play","watch","go","cook","ride","walk","visit","weekend","sunday","sundays","saturday","saturdays"],
+     frames:[{before:"We", after:"together.", options:["play games","watch TV","cook pizza"]},{before:"On Sundays we", after:".", options:["visit Grandma","go to the park","ride our bikes"]}],
+     build:{answer:["We","play","football","in","the","park"], extra:["plays","on"], full:"We play football in the park.", greek:"Παίζουμε ποδόσφαιρο στο πάρκο."}}
+  ],
+  distractors:[{icon:"🎬", text:"your favourite film", greek:"την αγαπημένη σου ταινία"},{icon:"🎒", text:"your school bag", greek:"τη σχολική σου τσάντα"}],
+  toolkit:TK_EA,
+  stretch:[
+    {base:"I have got a sister.", options:[
+      {text:"I have got a sister and her name is Eleni.", ok:true},
+      {text:"I have got a sister and his name is Eleni.", ok:false, why:"Για κορίτσι λέμε her, όχι his."},
+      {text:"I have got a sister and her name are Eleni.", ok:false, why:"Ένα όνομα: name is, όχι name are."}]},
+    {base:"My dad is funny.", options:[
+      {text:"My dad is funny because he tell jokes.", ok:false, why:"Με he βάζουμε -s: he tells."},
+      {text:"My dad funny because he tells jokes.", ok:false, why:"Λείπει το is: My dad is funny."},
+      {text:"My dad is funny because he tells jokes.", ok:true}]}
+  ],
+  linkers:[
+    {text:"I have got a brother ___ a sister.", options:["and","but","because"], answer:"and", greek:"Έχω έναν αδερφό και μια αδερφή."},
+    {text:"I like pizza ___ I don't like pasta.", options:["because","but","and"], answer:"but", greek:"Μου αρέσει η πίτσα αλλά δεν μου αρέσουν τα ζυμαρικά."},
+    {text:"We are happy ___ it is Saturday!", options:["but","and","because"], answer:"because", greek:"Είμαστε χαρούμενοι επειδή είναι Σάββατο!"}
+  ],
+  openings:[
+    {text:"Dear Sir or Madam,", ok:false, why:"Πολύ επίσημο. Γράφεις σε φίλο!"},
+    {text:"Hi Sam!", ok:true},
+    {text:"Bye Sam!", ok:false, why:"Το Bye το λέμε στο τέλος."}],
+  closings:[
+    {text:"Write back soon! Love,", ok:true},
+    {text:"Hello! See you,", ok:false, why:"Το Hello το λέμε στην αρχή."},
+    {text:"Yours faithfully,", ok:false, why:"Πολύ επίσημο για φίλο."}],
+  model:"Hi Sam!\nMy name is Nikos and I am ten years old. There are four people in my family. I have got a little sister. My dad is tall and funny. My mum is very kind. On Sundays we play football in the park.\nWrite back soon! Love,\nNikos",
+  modelGreek:"Γεια σου Sam! Με λένε Νίκο και είμαι δέκα χρονών. Η οικογένειά μου έχει τέσσερα άτομα. Έχω μια μικρή αδερφή. Ο μπαμπάς μου είναι ψηλός και αστείος. Η μαμά μου είναι πολύ ευγενική. Τις Κυριακές παίζουμε ποδόσφαιρο στο πάρκο. Γράψε μου σύντομα! Με αγάπη, Νίκος"
+};
+
+const EXAMPLE_ESSAY = {
+  id:"example-b2-study-essay", example:true, task:"", level:"EB2", topic:"studying alone or in a group", kind:"essay giving your opinion", words:"140–190", book:"", page:"",
+  title:"Studying alone or in a group?", desc:"Essay: studying alone or in a group?", paragraphs:4,
+  prompt:"In your English class, you have been discussing the advantages and disadvantages of different study methods. Your teacher has asked you to write an essay on the topic below. Write your essay using all the notes provided and giving reasons to justify your opinion.\nStudying alone is better than studying in a group. Do you agree?\nNotes:\na. being able to concentrate\nb. interaction and sharing\nc. (your own idea)",
+  promptGreek:"Στο μάθημα των Αγγλικών συζητάτε τα πλεονεκτήματα και τα μειονεκτήματα διαφορετικών τρόπων μελέτης. Ο καθηγητής σου σού ζήτησε να γράψεις μια έκθεση με το παρακάτω θέμα. Χρησιμοποίησε όλες τις σημειώσεις και δώσε λόγους για τη γνώμη σου.\nΤο διάβασμα μόνος σου είναι καλύτερο από το διάβασμα σε ομάδα. Συμφωνείς;\nΣημειώσεις:\nα. το να μπορείς να συγκεντρωθείς\nβ. αλληλεπίδραση και μοίρασμα\nγ. (μια δική σου ιδέα)",
+  openWords:["nowadays","these days","many people","some people","it is often said","students today","there is no doubt","it is true that","when it comes to","more and more"],
+  closeWords:["in conclusion","to sum up","all in all","to conclude","overall","on balance","taking everything into account"],
+  points:[
+    {icon:"🧠", text:"being able to concentrate", greek:"το να μπορείς να συγκεντρωθείς", keywords:["concentrate","concentration","focus","quiet","distract","distracted","distraction","distractions","noise","noisy","attention","own pace"],
+     frames:[{before:"Firstly, when you study alone, you can", after:".", options:["concentrate better","focus on difficult topics","work at your own pace"]},
+             {before:"In a group, it is easy to get distracted because", after:".", options:["people start chatting","someone is always on their phone","the conversation goes off topic"]}],
+     build:{answer:["Studying","alone","allows","you","to","concentrate","without","distractions"], extra:["concentrating","allow"], full:"Studying alone allows you to concentrate without distractions.", greek:"Το διάβασμα μόνος σου σού επιτρέπει να συγκεντρώνεσαι χωρίς περισπασμούς."}},
+    {icon:"🤝", text:"interaction and sharing", greek:"αλληλεπίδραση και μοίρασμα", keywords:["share","sharing","ideas","interaction","interact","discuss","discussion","explain","help each other","learn from","classmates","each other","together"],
+     frames:[{before:"On the other hand, studying in a group gives you the chance to", after:".", options:["share ideas","explain things to each other","learn from your classmates"]},
+             {before:"When a friend explains something,", after:".", options:["it is often easier to understand","you remember it better","you see the topic in a new way"]}],
+     build:{answer:["Explaining","ideas","to","others","helps","you","understand","them","better"], extra:["explain","help"], full:"Explaining ideas to others helps you understand them better.", greek:"Όταν εξηγείς ιδέες σε άλλους, τις καταλαβαίνεις καλύτερα."}},
+    {icon:"💡", text:"(your own idea)", greek:"(μια δική σου ιδέα)", keywords:["time","waste","wasting","organise","organize","timetable","schedule","flexible","motivation","motivated","independent","responsibility","another","in addition","furthermore","moreover"],
+     frames:[{before:"Another point to consider is", after:".", options:["time","motivation","being independent"]},
+             {before:"For example, when you study alone, you can", after:".", options:["choose when to study","organise your own timetable","avoid wasting time"]}],
+     build:{answer:["Studying","in","a","group","often","wastes","a","lot","of","time"], extra:["waste","lots"], full:"Studying in a group often wastes a lot of time.", greek:"Το διάβασμα σε ομάδα συχνά σπαταλά πολύ χρόνο."}},
+    {icon:"🗣️", text:"your opinion: do you agree?", greek:"η γνώμη σου: συμφωνείς;", keywords:["i agree","i disagree","i believe","i think","in my opinion","in my view","personally","i strongly","i feel","i am convinced"],
+     frames:[{before:"In my opinion, studying alone is", after:"than studying in a group.", options:["better","more effective","less enjoyable"]},
+             {before:"Overall, I believe that the best way to study is", after:".", options:["alone","in a small group","a mix of both"]}],
+     build:{answer:["I","strongly","believe","that","studying","alone","is","more","effective"], extra:["believing","most"], full:"I strongly believe that studying alone is more effective.", greek:"Πιστεύω ακράδαντα ότι το διάβασμα μόνος σου είναι πιο αποτελεσματικό."}}
+  ],
+  distractors:[{icon:"📱", text:"the best apps for studying", greek:"οι καλύτερες εφαρμογές για διάβασμα"},{icon:"🏫", text:"a description of your school", greek:"μια περιγραφή του σχολείου σου"}],
+  toolkit:TK_B2,
+  stretch:[
+    {base:"Studying in a group can be fun.", options:[
+      {text:"Although studying in a group can be fun, it is often less productive.", ok:true},
+      {text:"Although studying in a group can be fun, but it is often less productive.", ok:false, why:"Μετά το although δεν βάζουμε but. Κράτα μόνο το ένα."},
+      {text:"Despite studying in a group can be fun, it is often less productive.", ok:false, why:"Το despite θέλει ουσιαστικό ή -ing (despite being fun), όχι ολόκληρη πρόταση."}]},
+    {base:"My friend explains things to me.", options:[
+      {text:"My friend, which is good at maths, explains things to me when I get stuck.", ok:false, why:"Για ανθρώπους λέμε who, όχι which."},
+      {text:"My friend, who is good at maths, explains things to me when I get stuck.", ok:true},
+      {text:"My friend, who is good at maths, explain things to me when I get stuck.", ok:false, why:"My friend = ένα πρόσωπο, άρα explains με -s."}]}
+  ],
+  linkers:[
+    {text:"___ studying alone is quieter, it can sometimes feel lonely.", options:["Although","However","Despite"], answer:"Although", greek:"Αν και το διάβασμα μόνος σου είναι πιο ήσυχο, μερικές φορές μπορεί να σε κάνει να νιώθεις μοναξιά."},
+    {text:"Group study is fun. ___, it can be very distracting.", options:["Although","However","Because"], answer:"However", greek:"Το διάβασμα σε ομάδα είναι διασκεδαστικό. Ωστόσο, μπορεί να αποσπά πολύ την προσοχή."},
+    {text:"___ being noisy, group study helps students stay motivated.", options:["Although","Even","Despite"], answer:"Despite", greek:"Παρότι έχει θόρυβο, το διάβασμα σε ομάδα βοηθά τους μαθητές να έχουν κίνητρο."}
+  ],
+  openings:[
+    {text:"Hi! Today I will tell you about studying.", ok:false, why:"Πολύ ανεπίσημο: είναι έκθεση, όχι email σε φίλο."},
+    {text:"Nowadays, students have many different ways to study, and each has its advantages.", ok:true},
+    {text:"In conclusion, studying alone is better.", ok:false, why:"Το In conclusion είναι για τον επίλογο."}],
+  closings:[
+    {text:"Write back soon!", ok:false, why:"Αυτό ταιριάζει σε email, όχι σε έκθεση."},
+    {text:"To sum up, I agree and I disagree.", ok:false, why:"Ο επίλογος πρέπει να δείχνει καθαρά τη γνώμη σου."},
+    {text:"In conclusion, although group study has its benefits, I believe that studying alone is more effective.", ok:true}],
+  model:"Nowadays, students have many different ways to study, and each has its advantages. But is studying alone really better than studying in a group?\n\nFirstly, when you study alone, you can concentrate much better. There is no one to chat with, so you can focus on difficult topics and work at your own pace. In a group, on the other hand, it is easy to get distracted because people often start talking about other things.\n\nHowever, studying in a group also has benefits. Students can share ideas and explain things to each other. Explaining ideas to others helps you understand them better, and a friend may see a topic in a new way.\n\nAnother point to consider is time. When you study alone, you can organise your own timetable and avoid wasting time, while group meetings often take longer than planned.\n\nIn conclusion, although group study has its benefits, I believe that studying alone is more effective because it helps me concentrate and use my time well.",
+  modelGreek:"Σήμερα οι μαθητές έχουν πολλούς διαφορετικούς τρόπους να διαβάζουν και ο καθένας έχει τα πλεονεκτήματά του. Είναι όμως πράγματι καλύτερο το διάβασμα μόνος σου από το διάβασμα σε ομάδα;\n\nΠρώτον, όταν διαβάζεις μόνος σου, μπορείς να συγκεντρωθείς πολύ καλύτερα. Δεν υπάρχει κανείς να κουβεντιάσεις, οπότε μπορείς να επικεντρωθείς στα δύσκολα θέματα και να δουλέψεις με τον δικό σου ρυθμό. Σε μια ομάδα, από την άλλη, είναι εύκολο να αποσπαστεί η προσοχή σου, επειδή συχνά οι άλλοι αρχίζουν να μιλούν για άλλα πράγματα.\n\nΩστόσο, το διάβασμα σε ομάδα έχει κι αυτό οφέλη. Οι μαθητές μπορούν να μοιράζονται ιδέες και να εξηγούν πράγματα ο ένας στον άλλον. Όταν εξηγείς ιδέες σε άλλους, τις καταλαβαίνεις καλύτερα, και ένας φίλος μπορεί να δει ένα θέμα με καινούριο τρόπο.\n\nΈνα ακόμη σημείο είναι ο χρόνος. Όταν διαβάζεις μόνος σου, μπορείς να οργανώσεις το δικό σου πρόγραμμα και να μη χάνεις χρόνο, ενώ οι συναντήσεις της ομάδας συχνά κρατούν περισσότερο απ’ ό,τι σχεδιάστηκε.\n\nΣυμπερασματικά, αν και το διάβασμα σε ομάδα έχει τα οφέλη του, πιστεύω ότι το διάβασμα μόνος σου είναι πιο αποτελεσματικό, γιατί με βοηθά να συγκεντρώνομαι και να χρησιμοποιώ σωστά τον χρόνο μου."
+};
+
+/* ---------- saved tasks ---------- */
+const validTask = t => t && t.id && Array.isArray(t.points) && t.points.length && t.prompt;
+let tasks = (() => { try { return (JSON.parse(localStorage.getItem(STORE)) || []).filter(validTask); } catch(e){ return []; } })();
+const saveLocal = () => { try { localStorage.setItem(STORE, JSON.stringify(tasks)); } catch(e){} };
+const allTasks = () => IS_STU ? LIBRARY : [EXAMPLE, EXAMPLE_ESSAY, ...tasks];
+const LIB = () => PREVIEW ? allTasks().filter(t => schoolOf(t.task)) : LIBRARY;
+let cloud = null;
+async function cloudInit(){
+  if(IS_STU || !(window.claude && window.claude.use)) return;
+  try {
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    const uid = user ? await user.id() : null;
+    if(!db || !uid) return;
+    cloud = db.collection("data/users/" + uid);
+    const snap = await cloud.get();
+    const all = snap.docs.map(d => d.data());
+    const st = all.find(d => d && d.id === "settings");
+    if(st){ settings = Object.assign(settings, JSON.parse(JSON.stringify(st))); delete settings.id; fixIds(); applyNums(); showSettings(); refreshSchool(); saveSettings(); try { localStorage.setItem("skool-wb-settings", JSON.stringify(settings)); } catch(e){} }
+    const remote = all.filter(validTask).map(t => JSON.parse(JSON.stringify(t)));
+    const ids = new Set(remote.map(t => t.id));
+    for(const t of tasks) if(!ids.has(t.id)){ await cloud.doc(t.id).set(t); remote.push(t); }
+    tasks = remote.sort((a, b) => (+a.task || 0) - (+b.task || 0));
+    saveLocal(); renderTasks();
+    $("sync").textContent = "☁️ Saved in your Claude account, so they follow you to every computer.";
+  } catch(e){ cloud = null; $("sync").textContent = "Saved on this computer (account sync unavailable)."; }
+}
+function saveSettings(){
+  try { localStorage.setItem("skool-wb-settings", JSON.stringify(settings)); } catch(e){}
+  if(cloud) cloud.doc("settings").set(Object.assign({id:"settings"}, settings)).catch(() => {});
+}
+function storeTask(t){
+  tasks = tasks.filter(x => x.id !== t.id).concat(t);
+  saveLocal();
+  if(cloud) cloud.doc(t.id).set(t).catch(() => { $("sync").textContent = "⚠️ Couldn’t save to your account. It is saved on this computer."; });
+}
+function removeTask(id){
+  tasks = tasks.filter(x => x.id !== id); saveLocal();
+  if(cloud) cloud.doc(id).delete().catch(() => {});
+}
+// The school's writing tasks come from the ALLTASKS file (rows whose SKILL is WRITE/ΕΚΘ):
+// one task number per level and text type, e.g. 1809 · EB12 · Opinion. Each can have several practice versions (topics).
+let SCHOOL = ((IS_STU ? SETTINGS.school : settings.school) || []).slice();
+const schoolOf = no => SCHOOL.find(x => String(x.no) === String(no));
+const byNo = (a, b) => String(a).localeCompare(String(b), undefined, {numeric:true});
+const fullName = t => (t.task ? t.task + "-" + t.level + "-" : "") + descOf(t);
+const isEssay = t => /essay|article|opinion|against|review|report|proposal|summary/i.test((t && t.kind) || "");
+function applyNums(){ [EXAMPLE, EXAMPLE_ESSAY].forEach(e => { const v = (settings.num || {})[e.id]; if(v !== undefined) e.task = v; }); }
+
+/* ---------- results on this device ---------- */
+const loadRes = () => { try { return JSON.parse(localStorage.getItem(RES)) || {}; } catch(e){ return {}; } };
+function saveRes(id, stars, text){
+  const all = loadRes(), r = all[id] || {attempts:0, best:0};
+  r.attempts++; r.best = Math.max(r.best, stars); r.last = stars; r.text = text; r.date = new Date().toISOString().slice(0, 10);
+  all[id] = r;
+  try { localStorage.setItem(RES, JSON.stringify(all)); } catch(e){}
+}
+
+/* ---------- sound ---------- */
+let soundOn = true, actx = null;
+try { soundOn = localStorage.getItem("skool-wb-sound") !== "0"; } catch(e){}
+const showSound = () => { $("sound").textContent = soundOn ? "🔊" : "🔇"; $("sound").setAttribute("aria-label", soundOn ? "Sound on" : "Sound off"); };
+$("sound").onclick = () => { soundOn = !soundOn; try { localStorage.setItem("skool-wb-sound", soundOn ? "1" : "0"); } catch(e){} showSound(); };
+function sfx(good){
+  if(!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = good ? [660, 880] : [220, 180];
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * .11;
+      o.type = good ? "triangle" : "sawtooth"; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(good ? .2 : .08, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .2);
+      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + .22);
+    });
+  } catch(e){}
+}
+
+/* ---------- views ---------- */
+function show(view){
+  ["teacher", "library", "play"].forEach(v => { if($(v)) $(v).hidden = v !== view; });
+  $("exitBtn").hidden = view !== "play";
+  window.scrollTo(0, 0);
+}
+function home(){ (IS_STU || PREVIEW) ? showLibrary() : (renderTasks(), show("teacher")); }
+$("exitBtn").onclick = home;
+
+/* ---------- teacher ---------- */
+function fillSchoolSelect(keep){
+  const lv = $("lvl").value, list = SCHOOL.filter(x => x.level === lv).sort((a, b) => byNo(a.no, b.no)), cur = keep || $("schoolTask").value;
+  $("schoolTask").innerHTML = list.map(x => `<option value="${esc(x.no)}">${esc(x.no)} · ${esc(x.type)}</option>`).join("") + `<option value="">— my own task (no task number) —</option>`;
+  if(cur && list.some(x => String(x.no) === String(cur))) $("schoolTask").value = cur;
+  updPreview();
+}
+function updPreview(){
+  const x = schoolOf($("schoolTask").value), tp = $("topic").value.trim();
+  $("descPreview").textContent = x ? "Students will see: " + x.no + "-" + x.level + "-" + x.type + (tp ? " (" + tp + ")" : "")
+    : SCHOOL.length ? "Not linked to a task number, so marks won’t reach the scoring book." : "Press “↻ Load from task list” first, to choose a school task number.";
+}
+$("lvl")?.addEventListener("change", () => { $("words").value = WORDS[$("lvl").value.slice(1)] || "35–50"; fillSchoolSelect(); $("tLvl").value = $("lvl").value; renderTasks(); });
+$("schoolTask")?.addEventListener("change", updPreview);
+$("topic")?.addEventListener("input", updPreview);
+$("tLvl")?.addEventListener("change", () => { $("lvl").value = $("tLvl").value; $("words").value = WORDS[$("lvl").value.slice(1)] || "35–50"; fillSchoolSelect(); renderTasks(); });
+function refreshSchool(){ SCHOOL = (settings.school || []).slice(); fillSchoolSelect(); renderTasks(); }
+async function loadSchool(){
+  const sync = $("sync");
+  sync.textContent = "Reading your task list…";
+  let mcp = null;
+  try { mcp = window.claude && window.claude.use ? await claude.use("mcp") : null; } catch(e){}
+  if(!mcp){ sync.textContent = "Couldn’t reach Google Sheets from here. Open this page in Claude and allow the Google Sheets connector."; return; }
+  try {
+    const r = await mcp.callTool("Google Sheets", "get_values", {spreadsheetId:settings.tasksSheet, range:"NEWALLTASKS!A3:J"}, {cache:false});
+    const rows = (r && r.payload && r.payload.values) || [];
+    const list = rows.filter(x => x && x[0] && /^WRITE/i.test(String(x[6] || "").trim()) && /^[ED][A-Z0-9]+$/.test(String(x[3] || "").trim()))
+      .map(x => ({no:String(x[0]).trim(), level:String(x[3]).trim(), type:String(x[9] || String(x[5] || "").replace(/^W/, "") || "Writing").trim(), unit:String(x[8] || "").trim()}));
+    if(!list.length){ sync.textContent = "No WRITE/ΕΚΘ rows found in NEWALLTASKS. Check the Task list Sheet ID below."; return; }
+    settings.school = list; saveSettings(); refreshSchool();
+    sync.textContent = "✅ " + list.length + " writing tasks loaded from your task list.";
+  } catch(e){
+    sync.textContent = e && e.code === "not_granted" ? "Google Sheets wasn’t allowed. Press ↻ again and allow it." : "Couldn’t read the task list (" + ((e && e.code) || "error") + ").";
+  }
+}
+($("loadSchool") || {}).onclick = loadSchool;
+function showSettings(){
+  if($("passMark")) $("passMark").value = passMark();
+  if($("stuUrl")) $("stuUrl").value = settings.stuUrl || "";
+  if($("sheetId")) $("sheetId").value = settings.sheetId || "";
+  if($("tasksSheet")) $("tasksSheet").value = settings.tasksSheet || "";
+  if($("wbApi")) $("wbApi").value = settings.wbApi || "";
+  if($("registerId")) $("registerId").value = settings.registerId || "";
+  if($("gradebookId")) $("gradebookId").value = settings.gradebookId || "";
+}
+$("registerId")?.addEventListener("change", () => { settings.registerId = $("registerId").value.trim(); saveSettings(); });
+$("gradebookId")?.addEventListener("change", () => { settings.gradebookId = $("gradebookId").value.trim(); saveSettings(); });
+$("wbApi")?.addEventListener("change", () => { settings.wbApi = $("wbApi").value.trim(); saveSettings(); });
+$("tasksSheet")?.addEventListener("change", () => { settings.tasksSheet = $("tasksSheet").value.trim(); saveSettings(); });
+$("sheetId")?.addEventListener("change", () => { settings.sheetId = $("sheetId").value.trim(); saveSettings(); });
+$("passMark")?.addEventListener("change", () => { const v = parseFloat($("passMark").value); if(v > 0 && v <= 20){ settings.pass = v; saveSettings(); } showSettings(); });
+$("stuUrl")?.addEventListener("change", () => { settings.stuUrl = $("stuUrl").value.trim(); saveSettings(); });
+const taskLink = t => (settings.stuUrl || "").replace(/[?#].*$/, "").replace(/\/?$/, "/") + "?t=" + encodeURIComponent(t.task || t.no);
+function renderTasks(){
+  const lv = $("tLvl").value, res = loadRes(), all = allTasks();
+  const sch = SCHOOL.filter(x => x.level === lv).sort((a, b) => byNo(a.no, b.no));
+  const row = t => `<div class="ver" data-row="${esc(t.id)}">
+      <input class="dsc" data-desc="${esc(t.id)}" value="${esc(descOf(t))}" aria-label="Name students see">
+      <span class="acts"><button class="play" data-play="${esc(t.id)}" type="button">▶ Try</button>${t.task ? `<button data-link="${esc(t.id)}" type="button" aria-label="Copy student link">🔗</button>` : ""}${t.example ? "" : `<button data-del="${esc(t.id)}" type="button" aria-label="Delete">🗑</button>`}</span>
+      <small>${esc(t.kind || "")}${t.book || t.page ? " · " + esc(t.book) + " " + esc(t.page) : ""}${t.example ? " · built-in example" : ""}${res[t.id] ? " · tried here: " + esc(res[t.id].best) + "/20" : ""}</small>
+      ${schoolOf(t.task) ? "" : `<select data-linkno="${esc(t.id)}" aria-label="Link to a task number"><option value="">Link to task no.…</option>${SCHOOL.filter(x => x.level === t.level).sort((a, b) => byNo(a.no, b.no)).map(x => `<option value="${esc(x.no)}">${esc(x.no)} · ${esc(x.type)}</option>`).join("")}</select>`}
+    </div>`;
+  let html = sch.map(x => { const vs = all.filter(t => String(t.task) === String(x.no));
+    return `<div class="stask" data-no="${esc(x.no)}"><div class="shd"><span class="tno">${esc(x.no)}</span><b>${esc(x.type)}</b>${x.unit ? `<small>${esc(x.unit)}</small>` : ""}<button class="btn add" data-add="${esc(x.no)}" type="button">+ Version</button></div>
+      ${vs.length ? vs.map(row).join("") : `<p class="none">No practice yet.</p>`}</div>`; }).join("");
+  const loose = all.filter(t => t.level === lv && !schoolOf(t.task));
+  if(loose.length) html += `<div class="stask loose"><div class="shd"><b>Not linked to a task number</b><small>students don’t see these</small></div>${loose.map(row).join("")}</div>`;
+  if(!SCHOOL.length) html = `<p class="muted">Press “↻ Load from task list” to bring in the WRITE/ΕΚΘ tasks of every level from your ALLTASKS file.</p>` + html;
+  else if(!sch.length && !loose.length) html = `<p class="muted">No writing tasks for ${esc(lv)} in your task list.</p>`;
+  $("schoolList").innerHTML = html;
+  const box = $("schoolList"), find = id => all.find(t => t.id === id);
+  box.querySelectorAll("[data-play]").forEach(b => b.onclick = () => play(find(b.dataset.play)));
+  box.querySelectorAll("[data-desc]").forEach(i => i.addEventListener("change", () => { settings.desc = settings.desc || {}; settings.desc[i.dataset.desc] = i.value.trim(); saveSettings(); }));
+  box.querySelectorAll("[data-linkno]").forEach(sel => sel.addEventListener("change", () => {
+    const t = find(sel.dataset.linkno), v = sel.value; if(!v) return;
+    t.task = v;
+    if(t.example){ settings.num = settings.num || {}; settings.num[t.id] = v; saveSettings(); } else storeTask(t);
+    renderTasks();
+  }));
+  box.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+    $("lvl").value = lv; $("words").value = WORDS[lv.slice(1)] || "35–50"; fillSchoolSelect(b.dataset.add);
+    $("topic").value = ""; updPreview(); $("newForm").scrollIntoView({behavior:"smooth", block:"start"}); $("topic").focus();
+  });
+  box.querySelectorAll("[data-link]").forEach(b => b.onclick = async () => {
+    const url = taskLink(find(b.dataset.link));
+    try { await navigator.clipboard.writeText(url); $("sync").textContent = "Copied: " + url; }
+    catch(e){ $("sync").textContent = "Student link: " + url; }
+  });
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "Delete?"; setTimeout(() => { b.classList.remove("armed"); b.textContent = "🗑"; }, 3000); return; }
+    removeTask(b.dataset.del); renderTasks();
+  });
+}
+($("marksBtn") || {}).onclick = openMarks;
+function findTeacherTask(){
+  const v = $("tFind").value.trim().toUpperCase(), x = schoolOf(v) || allTasks().find(t => String(t.task).toUpperCase() === v);
+  if(!x){ $("sync").textContent = v ? "No writing task with number " + v + "." : ""; return; }
+  $("tLvl").value = x.level; $("lvl").value = x.level; fillSchoolSelect(v); renderTasks();
+  const el = document.querySelector(`.stask[data-no="${CSS.escape(String(x.no || x.task))}"]`);
+  if(el){ el.classList.add("fresh"); el.scrollIntoView({behavior:"smooth", block:"center"}); }
+}
+($("tFindGo") || {}).onclick = findTeacherTask;
+$("tFind")?.addEventListener("keydown", e => { if(e.key === "Enter") findTeacherTask(); });
+($("marksClose") || {}).onclick = () => { $("marks").hidden = true; };
+$("marksLvl")?.addEventListener("change", drawMarks);
+const setStatus = (msg, bad, spin) => { const s = $("status"); s.innerHTML = (spin ? '<span class="spin"></span>' : "") + esc(msg); s.classList.toggle("bad", !!bad); };
+
+function buildPrompt(level, topic, kind, words, src){
+  const {lang, desc} = levelInfo(level);
+  const lv = level.slice(1);
+  const links = LINKERS[langOf(level)](lv);
+  const junior = /^(JAB|A|B|A1)$/.test(lv);
+  return `You write writing-skills practice for a private language school in Greece. The students are Greek.
+Language of the text: ${lang}. Class level: ${level}: ${desc}.
+Topic: ${topic || "as in the task below"}
+Text type: ${kind}. Length: ${words} words.
+${src ? `
+The teacher gives this writing task from the coursebook. Use it EXACTLY as "prompt" (same words, keep the line breaks):
+"""
+${src}
+"""
+The points must be the things this task asks for, in the same order (for example its notes a, b, c). If a note asks for the student's own idea, keep that point's "text" as in the task (e.g. "(your own idea)") and give frames, options and keywords for several possible ideas. If the task asks for the student's opinion and no note covers it, add a last point for the opinion. Use 3 to 5 points in total.
+` : ""}
+Students work alone on a phone or tablet. They are guided through ONE writing task in five steps: 1) understand what the task asks, 2) build model sentences from word tiles, 3) make sentences longer and join them with linking words, choose an opening and a closing, 4) plan their OWN sentences with sentence frames, 5) write the whole text themselves.
+All ${lang} must be at the level: short sentences, very common words, grammar the class knows. All Greek must be natural and simple, for children.
+
+Reply with JSON only, in this shape:
+{
+"title": "short title of the task in ${lang}",
+"desc": "a very short description students will recognise in a list, max 7 words, in English, starting with the text type (e.g. 'Email to Sam about my family', 'Essay: studying alone or in a group?')",
+"prompt": ${src ? `"the teacher's task above, copied exactly"` : `"the writing task as students see it, in ${lang}: who they write to, then 'Tell ...:' with exactly 4 things to write about, then 'Write ${words} words.'"`},
+"promptGreek": "Greek translation of the prompt (keep the line breaks)",
+"openWords": [5-10 lowercase words or short phrases that a good opening of this text type usually contains (email: "hi", "hello", "dear"; essay: "nowadays", "many people", "it is often said")],
+"closeWords": [5-10 lowercase words or short phrases that a good ending of this text type usually contains (email: "write soon", "love"; essay: "in conclusion", "to sum up", "all in all")],
+"paragraphs": the number of paragraphs a good answer has (a number; 1 for very short texts),
+"points": [${src ? "3 to 5 items, one for each thing the task asks for" : "exactly 4 items, one for each thing in the prompt"}, in the same order:
+  {"icon": "one emoji", "text": "the thing, short, as in the prompt", "greek": "Greek translation",
+   "keywords": [8-14 lowercase ${lang} words or short phrases a student would very likely write when covering this point, used to check the text automatically],
+   "frames": [2 items {"before": "sentence start in ${lang}", "after": "the end of the sentence, with final punctuation (can be just '.')", "options": [3 short words or phrases that complete it correctly and naturally]}],
+   "build": {"answer": [the tiles of ONE model sentence for this point, one word per tile, ${junior ? "4-8" : "6-12"} tiles, punctuation not included], "extra": [exactly 2 single-word trap tiles: typical mistakes of Greek learners (wrong verb form, missing -s, wrong pronoun, wrong preposition)], "full": "the model sentence with capital letter and punctuation", "greek": "Greek translation"}}
+],
+"distractors": [exactly 2 items {"icon": "one emoji", "text": "something on the same topic that the task does NOT ask for, written like the points", "greek": "Greek translation"}],
+"stretch": [exactly 2 items {"base": "a short sentence about the topic", "options": [3 longer versions of it: exactly one is correct {"text": "", "ok": true}, the other two have ONE typical mistake each {"text": "", "ok": false, "why": "very short explanation in Greek"}]}],
+"linkers": [exactly 3 items {"text": "a sentence with ___ where the linking word goes", "options": [3 linking words from: ${links}], "answer": "the only correct option", "greek": "Greek translation of the complete sentence"}],
+"openings": [exactly 3 items {"text": "", "ok": true|false, "why": "short Greek explanation, only for wrong ones"}] (one good opening for this text type, two wrong: e.g. too formal, or a closing),
+"closings": [exactly 3 items, same shape] (one good closing, without the student's name; two wrong),
+"model": "a model answer in ${lang} that covers all the points in order, uses the style of the frames, the linking words and the good opening and closing, and has ${words} words. Put a blank line between paragraphs.",
+"modelGreek": "Greek translation of the model answer",
+"toolkit": {
+  "words": [8-10 items {"en": "a useful word or chunk (collocation) for THIS task, exactly as students should write it", "gr": "Greek meaning"}],
+  "gaps": [4 items {"text": "a sentence with ___ for one missing word (from the words or a key form)", "options": [3 options], "answer": "the only correct option", "greek": "Greek translation of the full sentence"}],
+  "grammar": {"title": "the 1-2 grammar structures this task needs most (short, in ${lang})", "rule": "the rule explained simply in Greek, 2-5 short lines with ${lang} examples, one point per line", "items": [4-5 items {"text": "a sentence with ___", "options": [3 options], "answer": "the only correct option", "why": "very short reason in Greek"}]},
+  "errors": [3-4 items {"wrong": "a sentence with a typical mistake Greek learners make in this kind of text (L1 interference, e.g. I am agree, discuss about, more better)", "right": "the corrected sentence", "distract": "another wrong version of the same sentence", "why": "short Greek explanation"}],
+  "phrases": [3-4 groups {"name": "short Greek name of what the phrases do (e.g. Ξεκινάω, Τελειώνω, Γνώμη, Προσθέτω, Αντίθεση, Συμπέρασμα)", "items": [2-3 useful ${lang} phrases for this text type]}]
+}
+}
+
+Rules:
+- Each build sentence must have only ONE correct order of its tiles, and no trap tile may also make a correct sentence.
+- In each linker item only the answer may be correct; the other two options must be clearly wrong in that sentence.
+- Frames must be personal so the student can write about their own life; the options are examples.
+- Keywords must be single common words or very short phrases, all lowercase.
+- In the toolkit, every gap and grammar item has only ONE correct option; words and phrases are ones the model answer actually uses.`;
+}
+function cleanToolkit(tk){
+  const S = v => typeof v === "string" ? v.trim() : "";
+  const A = v => Array.isArray(v) ? v : [];
+  if(!tk || typeof tk !== "object") return null;
+  const mc = g => ({text:S(g && g.text), options:A(g && g.options).map(S).filter(Boolean), answer:S(g && g.answer), greek:S(g && g.greek), why:S(g && g.why)});
+  const okMc = g => g.text.includes("___") && g.options.length > 1 && g.options.includes(g.answer);
+  const out = {
+    words:A(tk.words).map(w => ({en:S(w && w.en), gr:S(w && w.gr)})).filter(w => w.en && w.gr).slice(0, 10),
+    gaps:A(tk.gaps).map(mc).filter(okMc).slice(0, 5),
+    grammar:tk.grammar ? {title:S(tk.grammar.title), rule:S(tk.grammar.rule), items:A(tk.grammar.items).map(mc).filter(okMc).slice(0, 6)} : null,
+    errors:A(tk.errors).map(e => ({wrong:S(e && e.wrong), right:S(e && e.right), distract:S(e && e.distract), why:S(e && e.why)})).filter(e => e.wrong && e.right && e.distract && e.right !== e.distract).slice(0, 4),
+    phrases:A(tk.phrases).map(g => ({name:S(g && g.name), items:A(g && g.items).map(S).filter(Boolean).slice(0, 3)})).filter(g => g.name && g.items.length).slice(0, 4)
+  };
+  if(out.grammar && (!out.grammar.title || !out.grammar.items.length)) out.grammar = null;
+  return out;
+}
+function cleanTask(raw){
+  const S = v => typeof v === "string" ? v.trim() : "";
+  const A = v => Array.isArray(v) ? v : [];
+  const opt = o => ({text:S(o && o.text), ok:!!(o && o.ok), why:S(o && o.why)});
+  const okSet = list => { const l = A(list).map(opt).filter(o => o.text); return l.filter(o => o.ok).length === 1 ? l : null; };
+  const points = A(raw && raw.points).map(p => ({
+    icon:S(p.icon) || "✏️", text:S(p.text), greek:S(p.greek),
+    keywords:A(p.keywords).map(S).filter(Boolean).map(k => k.toLowerCase()),
+    frames:A(p.frames).map(f => ({before:S(f.before), after:S(f.after) || ".", options:A(f.options).map(S).filter(Boolean).slice(0, 4)})).filter(f => f.before).slice(0, 3),
+    build:(p.build && A(p.build.answer).length > 1) ? {answer:A(p.build.answer).map(S).filter(Boolean), extra:A(p.build.extra).map(S).filter(Boolean).slice(0, 2), full:S(p.build.full), greek:S(p.build.greek)} : null
+  })).filter(p => p.text && p.keywords.length && p.frames.length);
+  if(points.length < 2 || !S(raw.prompt)) throw new Error("incomplete");
+  points.forEach(p => { if(p.build){ const a = new Set(p.build.answer.map(w => w.toLowerCase())); p.build.extra = p.build.extra.filter(w => !a.has(w.toLowerCase())); if(!p.build.full) p.build.full = p.build.answer.join(" ") + "."; } });
+  return {
+    title:S(raw.title), desc:S(raw.desc), prompt:S(raw.prompt), promptGreek:S(raw.promptGreek), points,
+    openWords:A(raw.openWords).map(S).filter(Boolean).map(w => w.toLowerCase()),
+    closeWords:A(raw.closeWords).map(S).filter(Boolean).map(w => w.toLowerCase()),
+    paragraphs:Math.max(1, Math.min(6, parseInt(raw.paragraphs) || 1)),
+    toolkit:cleanToolkit(raw.toolkit),
+    distractors:A(raw.distractors).map(d => ({icon:S(d.icon) || "✏️", text:S(d.text), greek:S(d.greek)})).filter(d => d.text).slice(0, 3),
+    stretch:A(raw.stretch).map(s => ({base:S(s.base), options:okSet(s.options)})).filter(s => s.options),
+    linkers:A(raw.linkers).map(l => ({text:S(l.text), options:A(l.options).map(S).filter(Boolean), answer:S(l.answer), greek:S(l.greek)})).filter(l => l.text.includes("___") && l.options.includes(l.answer)),
+    openings:okSet(raw.openings) || [], closings:okSet(raw.closings) || [],
+    model:S(raw.model), modelGreek:S(raw.modelGreek)
+  };
+}
+let creating = false;
+$("newForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  if(creating) return;
+  const level = $("lvl").value, topic = $("topic").value.trim(), sx = schoolOf($("schoolTask").value);
+  const kind = $("kind").value || (sx ? sx.type : "email to a friend"), words = $("words").value.trim() || WORDS[level.slice(1)], src = $("srcText").value.trim();
+  if(!topic && !src){ setStatus("Write the topic of this version, or paste the task from the book.", true); $("topic").focus(); return; }
+  const sample = window.claude && window.claude.use ? await claude.use("sample") : null;
+  if(!sample){ setStatus("Creating tasks works when this page is open in Claude.", true); return; }
+  creating = true; $("create").disabled = true;
+  setStatus("Claude is writing the task… (about a minute)", false, true);
+  try {
+    const raw = await sample.json(buildPrompt(level, topic || (sx ? sx.type : ""), kind, words, src), {modelTier:"default"});
+    const t = Object.assign(cleanTask(raw), {id:"t" + Date.now(), task:sx ? sx.no : "", level, topic, kind, words, book:$("book").value.trim(), page:$("page").value.trim()});
+    if(src) t.prompt = src;
+    if(!t.title) t.title = topic || "Writing task";
+    if(sx) t.desc = sx.type + (topic ? " (" + topic + ")" : "");
+    storeTask(t); $("tLvl").value = level; renderTasks();
+    setStatus("✅ " + fullName(t) + " is ready. Press ▶ Try to check it.");
+    $("topic").value = ""; $("srcText").value = ""; updPreview();
+  } catch(err){
+    const code = err && err.code;
+    setStatus(code === "not_granted" ? "Claude wasn’t allowed, so nothing was created." : code === "rate_limited" ? "Too many requests. Wait a minute and try again." : "Something went wrong. Try again.", true);
+  } finally { creating = false; $("create").disabled = false; }
+});
+
+($("exportBtn") || {}).onclick = async () => {
+  const msg = $("exportMsg");
+  msg.classList.add("flash"); msg.textContent = "Preparing the student page…";
+  setTimeout(() => msg.classList.remove("flash"), 6000);
+  if(!SOURCE.includes(MARK)){ msg.textContent = "Couldn’t build the student page."; return; }
+  if(!SOURCE.includes(SET_MARK)){ msg.textContent = "Couldn’t build the student page."; return; }
+  const lib = allTasks().filter(t => schoolOf(t.task)).map(t => { const c = JSON.parse(JSON.stringify(t)); delete c.example; c.desc = descOf(t); return c; });
+  if(!lib.length){ msg.textContent = "⚠️ Nothing to save yet: the student page shows only practice versions linked to a school task number. Press ↻ Load from task list, then “+ Version” on a task (e.g. 1809) and create one."; return; }
+  let src = SOURCE;
+  [settings.sheetId, settings.tasksSheet, settings.registerId, settings.gradebookId, "", "", "", "", ""]
+    .filter(Boolean).forEach(id => { src = src.split(id).join(""); });
+  const html = src.replace(MARK, () => JSON.stringify(lib).replace(/</g, "\\u003c"))
+                     .replace(SET_MARK, () => JSON.stringify({pass:passMark(), wbApi:settings.wbApi || "", school:SCHOOL}).replace(/</g, "\\u003c"));
+  const dl = window.claude && window.claude.use ? await claude.use("downloads") : null;
+  if(!dl){ msg.textContent = "Saving works when this page is open in Claude."; return; }
+  try {
+    await dl.save({filename:"index.html", data:html});
+    msg.textContent = "Saved index.html: " + SCHOOL.length + " school writing tasks, " + lib.length + " practice versions. Upload it to your writing-builder repo on GitHub (replace the old one). Links: …/?class=EB12 opens a level, …/?t=1809 opens a task.";
+  } catch(e){ msg.textContent = e && e.code === "declined" ? "Not saved." : "Couldn’t save the file."; }
+};
+
+/* ---------- online grades: the school's Google Sheet (Results tab), same password as Sentence Tiles ---------- */
+// Results rows: A date, B password, C name, D class, E game, F first, G second, H total, I mark /20, J score, K secs, L game id, M task
+const API_URL = settings.wbApi || "";
+const ONLINE_REAL = IS_STU && !!API_URL && !(window.claude && window.claude.use);
+const online = () => PREVIEW || ONLINE_REAL;
+const PW_OK = /^(?=(?:\D*\d){3,4}\D*$)(?=(?:[^A-Z]*[A-Z]){3}[^A-Z]*$)[0-9A-Z]{6,7}$/;
+const GR2EN = {"Α":"A","Β":"B","Ε":"E","Ζ":"Z","Η":"H","Ι":"I","Κ":"K","Μ":"M","Ν":"N","Ο":"O","Ρ":"P","Τ":"T","Υ":"Y","Χ":"X"};
+const cleanPw = v => v.toUpperCase().replace(/[ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ]/g, c => GR2EN[c]).replace(/[^0-9A-Z]/g, "").slice(0, 7);
+const STU_KEY = "skool-tiles-student";   // shared with Sentence Tiles: log in once on this device
+let STU = null;
+try { STU = JSON.parse(localStorage.getItem(STU_KEY)) || null; } catch(e){}
+function setStu(v){ STU = v; if(PREVIEW) return; try { v ? localStorage.setItem(STU_KEY, JSON.stringify(v)) : localStorage.removeItem(STU_KEY); } catch(e){} }
+async function api(body){ if(PREVIEW) return previewApi(body); const r = await fetch(API_URL, {method:"POST", body:JSON.stringify(body)}); return await r.json(); }
+const levelOf = c => { const u = String(c || "").toUpperCase().trim(); const m = u.match(/^.*?([ED](?:JAB|A1|A2|B12|B1|B2|C12|C1|C2|A|B))$/); return m ? m[1] : u; };
+const stuClass = () => (new URLSearchParams(location.search).get("class") || libLevel || "").toUpperCase();   // the real group, e.g. PEB2
+const isWriting = x => String(x[4] || "").startsWith("✍️") || /^[ED][A-Z0-9]+-W(-|$)/.test(String(x[4] || ""));
+const rowsFor = (rows, t) => rows.filter(x => String(x[11]) === t.id || (isWriting(x) && String(x[12]) === String(t.task)));
+let GRADES = (() => { try { return JSON.parse(localStorage.getItem("skool-wb-grades")) || []; } catch(e){ return []; } })();
+let SGRADES = (() => { try { return JSON.parse(localStorage.getItem("skool-wb-sgrades")) || []; } catch(e){ return []; } })();   // the school grade book
+const saveGrades = () => { if(PREVIEW) return; try { localStorage.setItem("skool-wb-grades", JSON.stringify(GRADES)); localStorage.setItem("skool-wb-sgrades", JSON.stringify(SGRADES)); } catch(e){} };
+async function loadGrades(){
+  if(!online() || !STU) return;
+  try {
+    const r = await api({action:"grades", pw:STU.pw});
+    if(r.status === "ok"){
+      const ids = new Set(LIB().map(t => t.id));
+      GRADES = (r.app || r.rows || []).filter(x => ids.has(String(x[11])) || isWriting(x));
+      if(Array.isArray(r.school)) SGRADES = r.school;
+      saveGrades();
+    }
+  } catch(e){}
+}
+// results that could not be sent wait on this device and go out with the next one
+const PENDING = "skool-wb-pending";
+async function postResult(body){
+  let q = []; try { q = JSON.parse(localStorage.getItem(PENDING)) || []; } catch(e){}
+  if(body) q.push(body);
+  const left = [];
+  for(const b of q){ try { const r = await api(b); if(r.status !== "ok" && r.status !== "wrong") left.push(b); } catch(e){ left.push(b); } }
+  try { localStorage.setItem(PENDING, JSON.stringify(left)); } catch(e){}
+  return !left.length;
+}
+function renderLogin(msg, bad){
+  const box = $("login");
+  if(!online()){ box.hidden = true; return; }
+  box.hidden = false;
+  if(STU){
+    box.innerHTML = '<div class="who"><b></b><span></span></div><button class="btn" type="button" id="logout">Αποσύνδεση</button>';
+    box.querySelector("b").textContent = "👤 " + STU.name + ((STU.classes || []).length ? " · " + STU.classes.join(", ") : "");
+    box.querySelector("span").textContent = msg || "Οι βαθμοί σου αποθηκεύονται online: τους βλέπεις από κάθε συσκευή.";
+    $("logout").onclick = () => { setStu(null); GRADES = []; SGRADES = []; saveGrades(); showAll = false; showLibrary(); };
+    return;
+  }
+  box.innerHTML = `<h3>Σύνδεση</h3>
+    <label>Ο κωδικός σου<input id="lgPw" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="π.χ. 123ABC"></label>
+    <p class="lgrule">Ο μοναδικός σου κωδικός του σχολείου: 3 ή 4 αριθμοί και 3 κεφαλαία αγγλικά γράμματα. Η τάξη σου βρίσκεται μόνη της.</p>
+    <label id="lgNameRow" hidden>Γράψε το μικρό σου όνομα<input id="lgName" type="text" maxlength="30" autocomplete="off"></label>
+    <button class="btn primary" id="lgGo" type="button" disabled>Είσοδος</button>
+    <p class="lgmsg"></p>`;
+  const pw = $("lgPw"), go = $("lgGo"), m = box.querySelector(".lgmsg"), nm = $("lgName");
+  let firstTime = false;
+  const say = (t, b) => { m.textContent = t || ""; m.classList.toggle("bad", !!b); };
+  if(msg) say(msg, bad);
+  const ready = () => { go.disabled = !PW_OK.test(pw.value) || (firstTime && !nm.value.trim()); };
+  pw.addEventListener("input", () => { const c = cleanPw(pw.value); if(pw.value !== c) pw.value = c; if(firstTime){ firstTime = false; $("lgNameRow").hidden = true; go.textContent = "Είσοδος"; } say(""); ready(); });
+  nm.addEventListener("input", ready);
+  [pw, nm].forEach(i => i.addEventListener("keydown", e => { if(e.key === "Enter" && !go.disabled) go.click(); }));
+  go.onclick = async () => {
+    const password = pw.value;
+    go.disabled = true; say("…");
+    try {
+      const r = await api(firstTime ? {action:"create", pw:password, name:nm.value.trim().split(/\s+/)[0], cls:stuClass()} : {action:"login", pw:password, cls:stuClass()});
+      if(r.status === "new" && !PREVIEW){ firstTime = true; $("lgNameRow").hidden = false; go.textContent = "Ξεκίνα!"; say("Πρώτη φορά με αυτόν τον κωδικό! Γράψε το μικρό σου όνομα."); nm.focus(); ready(); return; }
+      if(r.status === "ok"){
+        setStu({name:r.name, pw:password, stats:r.stats, classes:Array.isArray(r.classes) ? r.classes : []});
+        myLevel(true);
+        say("…"); await loadGrades();
+        showLibrary("Γεια σου, " + r.name + "!");
+        if(pendingT){ const t = pendingT; pendingT = ""; goTask(t); }
+        return;
+      }
+      say("❌ Λάθος κωδικός. Έλεγξε τους αριθμούς και τα γράμματα και δοκίμασε ξανά.", true); pw.select();
+    } catch(e){ console.warn(e); say(PREVIEW ? "Couldn’t read the student register through Google Sheets. Allow the connector and check the Student register ID." : "Δεν υπάρχει σύνδεση. Δοκίμασε ξανά.", true); }
+    ready();
+  };
+  ready(); pw.focus();
+}
+
+/* ---------- student view (teacher preview): the Apps Script's answers, read with the Google Sheets connector ---------- */
+let PV = {};
+async function sheetVals(id, range){
+  const mcp = window.claude && window.claude.use ? await claude.use("mcp") : null;
+  if(!mcp) throw {code:"no_sheets"};
+  const r = await mcp.callTool("Google Sheets", "get_values", {spreadsheetId:id, range}, {cache:false});
+  return (r && r.payload && r.payload.values) || [];
+}
+const cleanP = v => String(v || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+const isoDate = d => { const m = String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0") : String(d).slice(0, 10); };
+async function previewApi(b){
+  const pw = cleanP(b.pw);
+  if(!PV.reg) PV.reg = await sheetVals(settings.registerId, "STUDENTS!A2:I");
+  const rows = PV.reg.filter(r => cleanP(r[5]) === pw);
+  if(!rows.length) return {status:"wrong"};
+  const classes = [...new Set(rows.map(r => String(r[0] || "").replace(/^-+/, "").trim()).filter(Boolean))];
+  if(b.action === "login") return {status:"ok", name:String(rows[0][8] || "").trim(), classes};
+  if(b.action === "grades"){
+    if(!PV.gb) PV.gb = await sheetVals(settings.gradebookId, "ALLGRADES!A2:L");
+    if(!PV.res) PV.res = await sheetVals(settings.sheetId, "Results!A2:N");
+    const num = v => parseFloat(String(v).replace(",", "."));
+    const school = PV.gb.filter(r => cleanP(r[3]) === pw && String(r[2] || "").trim() && !isNaN(num(r[10])) && !/-W-/.test(String(r[8] || "")))
+      .map(r => ({date:isoDate(r[0]), task:String(r[2]).trim(), desc:String(r[8] || ""), mark:num(r[10]), tries:+r[11] || 1}));
+    const app = PV.res.filter(r => cleanP(r[1]) === pw && /-W(-|$)/.test(String(r[4] || "")))
+      .map(r => [isoDate(r[0]), "", r[2], r[3], r[4], r[5], r[6], r[7], num(r[8]), r[9], r[10], r[11], String(r[12] || ""), r[13]]);
+    return {status:"ok", school, app};
+  }
+  return {status:"ok"};   // results are never saved from the preview
+}
+let realStu = null;
+function startPreview(){
+  PREVIEW = true;
+  if(!LIB().length){ PREVIEW = false; $("exportMsg").textContent = "Link at least one practice version to a school task number first: students only see linked versions."; return; }
+  realStu = STU; STU = null; GRADES = []; SGRADES = []; showAll = false; libLevel = ""; pendingT = "";
+  $("pvBar").hidden = false;
+  showLibrary();
+}
+function endPreview(){
+  PREVIEW = false; STU = realStu; $("pvBar").hidden = true;
+  renderTasks(); show("teacher");
+}
+($("pvBtn") || {}).onclick = startPreview;
+($("pvExit") || {}).onclick = endPreview;
+
+/* ---------- teacher: students' writing marks from the Sheet ---------- */
+let MARKROWS = null;
+async function openMarks(){
+  $("marks").hidden = false;
+  $("marksNote").textContent = "Reading your scores Sheet…"; $("marksTable").innerHTML = ""; $("marksLow").innerHTML = "";
+  const lv = [...new Set(SCHOOL.map(x => x.level).concat(allTasks().map(t => t.level)))];
+  if(!$("marksLvl").options.length) $("marksLvl").innerHTML = lv.map(l => `<option>${esc(l)}</option>`).join("");
+  let mcp = null;
+  try { mcp = window.claude && window.claude.use ? await claude.use("mcp") : null; } catch(e){}
+  if(!mcp){ $("marksNote").textContent = "Couldn’t reach Google Sheets from here. Open this page in Claude and allow the Google Sheets connector."; return; }
+  try {
+    const r = await mcp.callTool("Google Sheets", "get_values", {spreadsheetId:settings.sheetId, range:"Results!A2:M"}, {cache:false});
+    const ids = new Set(allTasks().map(t => t.id));
+    MARKROWS = ((r && r.payload && r.payload.values) || []).filter(x => x && x[1] && (ids.has(String(x[11])) || isWriting(x)));
+    drawMarks();
+  } catch(e){
+    $("marksNote").textContent = e && e.code === "not_granted" ? "Google Sheets wasn’t allowed. Press 📊 again and allow it." : "Couldn’t read the Sheet (" + ((e && e.code) || "error") + ").";
+  }
+}
+function drawMarks(){
+  if(!MARKROWS) return;
+  const lvl = $("marksLvl").value, pass = passMark();
+  const tasks = SCHOOL.length ? SCHOOL.filter(x => x.level === lvl).sort((a, b) => byNo(a.no, b.no)).map(x => ({task:x.no, level:x.level, desc:x.type, id:"school:" + x.no}))
+                              : allTasks().filter(t => t.level === lvl && t.task).sort((a, b) => byNo(a.task, b.task));
+  const rows = MARKROWS.filter(x => levelOf(x[3]) === lvl);
+  const studs = new Map();
+  rows.forEach(x => { const s = studs.get(String(x[1])) || {name:x[2], rows:[]}; s.name = x[2] || s.name; s.rows.push(x); studs.set(String(x[1]), s); });
+  const list = [...studs.values()].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const t = $("marksTable");
+  t.innerHTML = `<thead><tr><th class="sn">Name</th><th>Done</th><th>Avg</th>${tasks.map(k => `<th title="${esc(descOf(k))}">${esc(k.task)}</th>`).join("")}</tr></thead><tbody></tbody>`;
+  const low = tasks.map(() => []);
+  list.forEach(s => {
+    let done = 0, total = 0;
+    const cells = tasks.map((k, i) => {
+      const m = rowsFor(s.rows, k).map(x => +String(x[8]).replace(",", ".") || 0);
+      if(!m.length) return `<td class="no">·</td>`;
+      const best = Math.max(...m); done++; total += best;
+      if(best < pass) low[i].push(s.name + " (" + best + ")");
+      return `<td class="${best < pass ? "lo" : "hi"}">${esc(best)}${m.length > 1 ? `<small>×${m.length}</small>` : ""}</td>`;
+    }).join("");
+    t.tBodies[0].insertAdjacentHTML("beforeend", `<tr><td class="sn">${esc(s.name)}</td><td>${done}/${tasks.length}</td><td>${done ? Math.round(total / done * 10) / 10 : "–"}</td>${cells}</tr>`);
+  });
+  $("marksNote").textContent = list.length ? list.length + " students · best mark /20 · red = below the pass mark (" + pass + ")" : "No writing marks yet in " + lvl + ".";
+  $("marksLow").innerHTML = tasks.map((k, i) => low[i].length ? `<li><b>${esc(k.task)}</b> ${esc(descOf(k))}: ${esc(low[i].join(", "))} <button class="btn" type="button" data-cp="${esc(k.id)}">🔗 Copy link</button></li>` : "").join("");
+  $("marksLow").querySelectorAll("[data-cp]").forEach(b => b.onclick = async () => {
+    const url = taskLink(allTasks().find(k => k.id === b.dataset.cp));
+    try { await navigator.clipboard.writeText(url); b.textContent = "✔ Copied"; } catch(e){ b.textContent = url; }
+  });
+}
+
+let pendingT = "";
+/* ---------- student library ---------- */
+let libLevel = (new URLSearchParams(location.search).get("class") || "").toUpperCase().replace(/^.*?([ED](?:JAB|A1|A2|B12|B1|B2|C12|C1|C2|A|B))$/, "$1");
+const marksOf = (rows, pred) => rows.filter(pred).map(x => +String(x[8]).replace(",", ".") || 0);
+function bestOf(t){
+  const res = loadRes()[t.id], marks = marksOf(GRADES, x => String(x[11]) === t.id);
+  if(res) marks.push(res.best);
+  return marks.length ? {best:Math.max(...marks), times:marks.length} : null;
+}
+function bestOfNo(no, versions){
+  const marks = marksOf(GRADES, x => isWriting(x) && String(x[12]) === String(no));
+  versions.forEach(v => { const r = loadRes()[v.id]; if(r) marks.push(r.best); });
+  return marks.length ? {best:Math.max(...marks), times:marks.length} : null;
+}
+const fmt = n => String(n).replace(".", ",");
+let showAll = false;
+// the student's own level(s), from the classes the school register gives at login
+function myLevel(reset){
+  const mine = [...new Set(((STU && STU.classes) || []).map(levelOf))].filter(l => SCHOOL.some(x => x.level === l) || LIB().some(t => t.level === l));
+  if(reset || !libLevel) libLevel = mine[0] || levelOf(stuClass()) || libLevel;
+  return mine;
+}
+function schoolMark(no){
+  const rows = SGRADES.filter(g => String(g.task) === String(no) && g.mark !== null && !isNaN(g.mark));
+  if(!rows.length) return null;
+  rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return {mark:Math.round(rows[0].mark * 10) / 10, tries:Math.max(rows.length, +rows[0].tries || 1), date:rows[0].date};
+}
+function showLibrary(msg){
+  show("library");
+  renderLogin(msg);
+  const locked = online() && !STU;
+  ["libLevels", "sTaskBox", "libList", "myMk", "otherCls"].forEach(id => { if($(id)) $(id).hidden = locked; });
+  if(locked){ $("libNote").textContent = pendingT ? "🔑 Γράψε τον κωδικό σου και η εργασία " + pendingT + " θα ξεκινήσει." : "🔑 Γράψε τον κωδικό σου για να δεις τις εργασίες σου."; return; }
+  const mine = myLevel(false);
+  const levels = [...new Set(SCHOOL.filter(x => LIB().some(t => t.level === x.level)).map(x => x.level).concat(LIB().map(t => t.level)))];
+  if(!levels.includes(libLevel)) libLevel = levels.includes(levelOf(libLevel)) ? levelOf(libLevel) : mine[0] || levels[0] || "";
+  const shown = showAll || !mine.length ? levels : levels.filter(l => mine.includes(l) || l === libLevel);
+  $("otherCls").hidden = !mine.length || levels.length <= shown.length && !showAll;
+  $("otherCls").textContent = showAll ? "↩ Μόνο η τάξη μου" : "📚 Άλλες τάξεις";
+  $("otherCls").onclick = () => { showAll = !showAll; if(!showAll && mine.length) libLevel = mine[0]; showLibrary(); };
+  $("libLevels").innerHTML = shown.length > 1 ? shown.map(l => `<button type="button" data-l="${esc(l)}" aria-pressed="${l === libLevel}">${esc(l)}${mine.includes(l) ? " ★" : ""}</button>`).join("") : "";
+  $("libLevels").querySelectorAll("button").forEach(b => b.onclick = () => { libLevel = b.dataset.l; showLibrary(); });
+  const pass = passMark();
+  let sch = SCHOOL.filter(x => x.level === libLevel).sort((a, b) => byNo(a.no, b.no));
+  if(!sch.length) sch = [...new Set(LIB().filter(t => t.level === libLevel).map(t => String(t.task)))].map(no => ({no, level:libLevel, type:""}));
+  const rows = sch.map(x => { const vs = LIB().filter(t => String(t.task) === String(x.no)); return {x, vs, sm:schoolMark(x.no), b:bestOfNo(x.no, vs)}; });
+  const graded = rows.filter(r => r.sm), low = graded.filter(r => r.sm.mark < pass);
+  const avg = graded.length ? Math.round(sum(graded.map(r => r.sm.mark)) / graded.length * 10) / 10 : 0;
+  const weakest = graded.slice().sort((a, b) => a.sm.mark - b.sm.mark).filter(r => r.sm.mark < pass).slice(0, 3);
+  $("libNote").textContent = !rows.length ? "Δεν υπάρχουν ακόμη εργασίες." : mine.length && !mine.includes(libLevel) ? "Εργασίες της τάξης " + libLevel + " για εξάσκηση." : "Διάλεξε μια εργασία για εξάσκηση.";
+  const cell = (m, sub) => m == null ? `<td class="gm none">–</td>` : `<td class="gm ${m >= pass ? "ok" : "no"}">${fmt(m)}${sub ? `<small>${esc(sub)}</small>` : ""}</td>`;
+  $("libList").innerHTML = !rows.length ? "" : `<li class="sumcard">
+      <div class="sums"><span>Μέσος όρος τάξης <b>${graded.length ? fmt(avg) + "/20" : "–"}</b></span><span>Βαθμολογήθηκαν <b>${graded.length}/${rows.length}</b></span><span>Κάτω από τη βάση <b class="${low.length ? "no" : ""}">${low.length}</b></span></div>
+      ${weakest.length ? `<p class="weak">💪 Ξεκίνα από αυτές: ${weakest.map(r => `<a href="#" data-jump="${esc(r.x.no)}">${esc(r.x.no)} ${esc(r.x.type)} (${fmt(r.sm.mark)})</a>`).join(" · ")}</p>` : graded.length ? `<p class="weak ok">✅ Όλες οι εργασίες σου είναι πάνω από τη βάση. Μπορείς να εξασκηθείς για να ανεβάσεις τον βαθμό σου!</p>` : ""}
+    </li>
+    <li class="gtable"><div class="tscroll"><table class="stable"><thead><tr><th>Εργασία</th><th>Βαθμός τάξης</th><th>Εξάσκηση</th></tr></thead><tbody>
+    ${rows.map(({x, vs, sm, b}) => `<tr class="${sm && sm.mark < pass ? "weakrow" : ""}" data-no="${esc(x.no)}">
+        <td class="tk"><span class="num">${esc(x.no)}</span> ${esc(x.type || (vs[0] ? descOf(vs[0]) : ""))}</td>
+        ${cell(sm && sm.mark, sm ? (sm.tries > 1 ? sm.tries + " φορές" : sm.date.split("-").reverse().slice(0, 2).join("/")) : "")}
+        ${cell(b && b.best, b && b.times > 1 ? b.times + " φορές" : "")}</tr>
+      <tr class="vrow" data-no="${esc(x.no)}"><td colspan="3">${vs.length ? `<div class="vers">${vs.map(v => { const vb = bestOf(v); return `<button type="button" data-id="${esc(v.id)}">▶ ${esc(descOf(v))}${vb ? ` <small>${fmt(vb.best)}/20</small>` : ""}</button>`; }).join("")}</div>` : `<span class="none">Δεν υπάρχει ακόμη εξάσκηση.</span>`}</td></tr>`).join("")}
+    </tbody></table></div></li>`;
+  $("libList").querySelectorAll("[data-id]").forEach(b => b.onclick = () => play(LIB().find(t => t.id === b.dataset.id)));
+  $("libList").querySelectorAll("[data-jump]").forEach(a => a.onclick = e => { e.preventDefault(); const el = document.querySelector(`tr.vrow[data-no="${CSS.escape(a.dataset.jump)}"]`); if(el){ el.scrollIntoView({behavior:"smooth", block:"center"}); el.classList.add("fresh"); } });
+  const lang = libLevel ? langOf(libLevel) : "en", mk = loadMk().filter(m => m.lang === lang);
+  $("myMk").hidden = !mk.length;
+  $("myMk").innerHTML = mk.length ? `<h3>🔁 Τα λάθη μου (${mk.length})</h3><ul>${mk.slice(-4).reverse().map(m => `<li><s lang="${lang}">${esc(m.wrong)}</s> → <b lang="${lang}">${esc(m.right)}</b></li>`).join("")}</ul><button class="btn primary" id="mkGo" type="button">Εξάσκηση</button>` : "";
+  if($("mkGo")) $("mkGo").onclick = () => drill(lang, null);
+}
+function goTask(no){
+  no = String(no).trim().toUpperCase();
+  const vs = LIB().filter(x => String(x.task).toUpperCase() === no);
+  if(!vs.length){ $("libNote").textContent = "❌ Δεν υπάρχει ακόμη εξάσκηση για την εργασία " + no + ". Ρώτα τον καθηγητή σου."; return; }
+  if(online() && !STU){ pendingT = no; showLibrary(); return; }
+  if(vs.length === 1) return play(vs[0]);
+  libLevel = vs[0].level; if(!myLevel(false).includes(libLevel)) showAll = true; showLibrary();
+  $("libNote").textContent = "Η εργασία " + no + " έχει " + vs.length + " θέματα. Διάλεξε ένα!";
+  const el = document.querySelector(`tr.vrow[data-no="${CSS.escape(no)}"]`);
+  if(el){ el.classList.add("fresh"); el.scrollIntoView({behavior:"smooth", block:"center"}); }
+}
+$("sTaskGo").onclick = () => goTask($("sTask").value);
+$("sTask").addEventListener("keydown", e => { if(e.key === "Enter") goTask($("sTask").value); });
+
+/* ---------- my mistakes (follow the student from task to task, on this device) ---------- */
+const MK = "skool-wb-mistakes";
+const loadMk = () => { try { return JSON.parse(localStorage.getItem(MK)) || []; } catch(e){ return []; } };
+const saveMk = l => { try { localStorage.setItem(MK, JSON.stringify(l.slice(-40))); } catch(e){} };
+function addMistake(m){
+  if(!m.right || !m.wrong || m.right === m.wrong) return;
+  const l = loadMk(), key = m.lang + "|" + m.q + "|" + m.right, ex = l.find(x => x.key === key);
+  if(ex){ ex.due = 2; ex.wrong = m.wrong; } else l.push({key, lang:m.lang, q:m.q, right:m.right, wrong:m.wrong, why:m.why || "", due:2});
+  saveMk(l);
+}
+function reviewed(key, ok){
+  const l = loadMk(), m = l.find(x => x.key === key);
+  if(!m) return;
+  if(ok) m.due--; else m.due = 2;
+  saveMk(l.filter(x => x.due > 0));
+}
+const reviewItems = (lang, n) => loadMk().filter(m => m.lang === lang).slice(-n).map(m => ({kind:"mcq", label:"🔁 Θυμάσαι; Ποιο είναι σωστό;", text:m.q, opts:shuffle([{text:m.right, ok:true}, {text:m.wrong, ok:false, why:m.why}]), after:m.why, review:m.key}));
+
+/* ---------- play ---------- */
+const STEPS = [["🧰", "Εργαλεία"], ["👀", "Κατάλαβε"], ["🧩", "Φτιάξε"], ["🔗", "Ένωσε"], ["📝", "Σχεδίασε"], ["✍️", "Γράψε"]];
+let P = null;
+const stage = () => $("stage");
+const starsOf = a => a == null ? 0 : a >= .95 ? 3 : a >= .6 ? 2 : 1;
+const round1 = x => Math.round(x * 10) / 10;
+const mean = a => a.length ? sum(a) / a.length : 0;
+function play(task){
+  if(!task) return;
+  const r = loadRes()[task.id];
+  P = {t0:Date.now(), task, lang:langOf(task.level), step:0, acc:STEPS.map(() => null), plan:task.points.map(() => ({})), opening:"", closing:"", text:"", attempts:r ? r.attempts : 0};
+  show("play"); runStep();
+}
+function renderSteps(){
+  $("steps").hidden = false;
+  $("pTitle").textContent = fullName(P.task);
+  $("pStars").textContent = "⭐ " + sum(P.acc.map(starsOf));
+  $("steps").innerHTML = STEPS.map((s, i) => `<li class="${i < P.step ? "done" : i === P.step ? "now" : ""}"><b>${i < P.step ? "✓" : i + 1}</b><span>${s[0]} ${s[1]}</span></li>`).join("");
+}
+function runStep(){ renderSteps(); [stepToolkit, stepUnderstand, stepBuild, stepConnect, stepPlan, stepWrite][P.step](); window.scrollTo(0, 0); }
+function finishStep(acc){ P.acc[P.step] = Math.max(0, Math.min(1, acc)); P.step++; if(P.step >= STEPS.length) showResults(); else runStep(); }
+const head = (title, help) => `<div class="shead"><h3>${esc(title)}</h3><p>${esc(help)}</p></div>`;
+const taskBox = t => `<div class="taskbox"><p class="en" lang="${P.lang}">${esc(t.prompt)}</p>${t.promptGreek ? `<button class="grbtn" type="button" data-gr>🇬🇷 Στα ελληνικά</button><p class="gr" hidden>${esc(t.promptGreek)}</p>` : ""}</div>`;
+function wireGreek(){ stage().querySelectorAll("[data-gr]").forEach(b => b.onclick = () => { const p = b.nextElementSibling; p.hidden = !p.hidden; }); }
+const fb = (msg, cls) => { const f = stage().querySelector(".fb"); if(f){ f.textContent = msg; f.className = "fb " + (cls || ""); } };
+
+/* a run of cards, multiple-choice questions and matching games; calls done(score 0–1) */
+function runQueue(title, help, items, done){
+  if(!items.length) return done(1);
+  const scored = items.filter(i => i.kind !== "card").length;
+  let k = 0, got = 0;
+  const next = () => { k++; k < items.length ? one() : done(scored ? got / scored : 1); };
+  const one = () => {
+    const it = items[k];
+    const count = `<p class="count">${k + 1} / ${items.length}</p>`;
+    window.scrollTo(0, 0);
+    if(it.kind === "card"){
+      stage().innerHTML = head(title, help) + count + `<div class="rule"><h4>${esc(it.title)}</h4>${it.body ? `<p>${esc(it.body)}</p>` : ""}${it.list ? `<ul>${it.list.map(x => `<li><b lang="${P.lang}">${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join("")}</ul>` : ""}</div>
+        <div class="nav"><button class="go" id="nxt" type="button">${esc(it.btn || "Συνέχεια →")}</button></div>`;
+      $("nxt").onclick = next;
+      return;
+    }
+    if(it.kind === "match") return matchItem(it, title, help, count, c => { got += c; next(); });
+    let wrongs = 0, solved = false;
+    const textHtml = it.text ? esc(it.text).replace("___", '<span class="gap" id="gap">?</span>') : "";
+    stage().innerHTML = head(title, help) + count + `<div class="q"><p class="qlabel">${esc(it.label)}</p>
+        ${it.strike ? `<p class="qtext strike" lang="${P.lang}">${esc(it.strike)}</p>` : ""}${textHtml ? `<p class="qtext" lang="${P.lang}">${textHtml}</p>` : ""}
+        <div class="opts${it.row ? " row" : ""}">${it.opts.map((o, i) => `<button class="opt" type="button" data-i="${i}" lang="${P.lang}">${esc(o.text)}</button>`).join("")}</div></div>
+      <p class="why" id="why" hidden></p>
+      <div class="nav"><button class="go ok" id="nxt" type="button" hidden>${k + 1 < items.length ? "Επόμενη →" : "Συνέχεια →"}</button></div>`;
+    stage().querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if(solved || b.disabled) return;
+      const o = it.opts[b.dataset.i], why = $("why");
+      if(o.ok){
+        solved = true; sfx(true); b.classList.add("good");
+        got += wrongs === 0 ? 1 : wrongs === 1 ? .5 : 0;
+        if(it.review) reviewed(it.review, wrongs === 0);
+        if(it.save) P[it.save] = o.text;
+        if($("gap")) $("gap").textContent = o.text;
+        why.className = "why ok"; why.textContent = "✅ Σωστά!" + (it.after ? " " + it.after : "") + (it.greek ? " 🇬🇷 " + it.greek : ""); why.hidden = false;
+        $("nxt").hidden = false;
+      } else {
+        wrongs++; sfx(false); b.classList.add("bad"); b.disabled = true;
+        if(it.track && wrongs === 1) addMistake({lang:P.lang, q:it.mq || it.text || it.label, right:(it.opts.find(x => x.ok) || {}).text, wrong:o.text, why:o.why || it.why || ""});
+        why.className = "why"; why.textContent = "❌ " + (o.why || it.why || "Όχι αυτό. Δοκίμασε ξανά!"); why.hidden = false;
+      }
+    });
+    $("nxt").onclick = next;
+  };
+  one();
+}
+function matchItem(it, title, help, count, cb){
+  const L = shuffle(it.pairs.map((p, i) => ({t:p[0], i}))), R = shuffle(it.pairs.map((p, i) => ({t:p[1], i})));
+  let sel = null, wrongs = 0, left = it.pairs.length;
+  stage().innerHTML = head(title, help) + count + `<p class="qlabel">${esc(it.label)}</p>
+    <div class="match"><div>${L.map(x => `<button class="mt" type="button" data-s="L" data-i="${x.i}" lang="${P.lang}">${esc(x.t)}</button>`).join("")}</div>
+    <div>${R.map(x => `<button class="mt gr" type="button" data-s="R" data-i="${x.i}">${esc(x.t)}</button>`).join("")}</div></div>
+    <p class="fb" aria-live="polite"></p>
+    <div class="nav"><button class="go ok" id="nxt" type="button" hidden>Συνέχεια →</button></div>`;
+  stage().querySelectorAll(".mt").forEach(b => b.onclick = () => {
+    if(b.disabled) return;
+    if(sel === b){ b.classList.remove("sel"); sel = null; return; }
+    if(!sel || sel.dataset.s === b.dataset.s){ if(sel) sel.classList.remove("sel"); sel = b; b.classList.add("sel"); return; }
+    const a = sel; sel = null; a.classList.remove("sel");
+    if(a.dataset.i === b.dataset.i){
+      sfx(true); [a, b].forEach(x => { x.classList.add("good"); x.disabled = true; });
+      if(--left === 0){ fb("✅ Μπράβο!", "ok"); $("nxt").hidden = false; }
+    } else {
+      wrongs++; sfx(false); [a, b].forEach(x => { x.classList.add("bad"); setTimeout(() => x.classList.remove("bad"), 450); });
+    }
+  });
+  $("nxt").onclick = () => cb(Math.max(0, 1 - wrongs / it.pairs.length));
+}
+
+/* step 0: toolkit — words, grammar and phrases the task needs */
+function toolkitWords(t){
+  const tk = t.toolkit;
+  return tk ? [...tk.words.map(w => w.en), ...tk.phrases.flatMap(g => g.items)] : [];
+}
+function toolkitItems(tk){
+  const items = [];
+  if(tk.words.length){
+    items.push({kind:"card", title:"📖 Λέξεις για αυτό το κείμενο", body:"Διάβασέ τες προσεκτικά. Θα τις χρειαστείς όταν γράψεις!", list:tk.words.map(w => [w.en, w.gr])});
+    const n = tk.words.length, size = Math.ceil(n / Math.ceil(n / 5));
+    for(let i = 0; i < n; i += size) items.push({kind:"match", label:"Ένωσε κάθε λέξη με τη σημασία της. Πάτα μία αριστερά και μία δεξιά.", pairs:tk.words.slice(i, i + size).map(w => [w.en, w.gr])});
+  }
+  tk.gaps.forEach(g => items.push({kind:"mcq", label:"Ποια λέξη ταιριάζει;", text:g.text, greek:g.greek, opts:shuffle(g.options.map(o => ({text:o, ok:o === g.answer}))), row:true, track:true}));
+  if(tk.grammar){
+    items.push({kind:"card", title:"🧩 " + tk.grammar.title, body:tk.grammar.rule});
+    tk.grammar.items.forEach(g => items.push({kind:"mcq", label:"Διάλεξε το σωστό.", text:g.text, after:g.why, why:g.why, opts:shuffle(g.options.map(o => ({text:o, ok:o === g.answer}))), row:true, track:true}));
+  }
+  tk.errors.forEach(e => items.push({kind:"mcq", label:"Βρες το λάθος! Ποια είναι η σωστή πρόταση;", strike:e.wrong, mq:"Διόρθωσε: «" + e.wrong + "»", after:e.why, why:e.why, opts:shuffle([{text:e.right, ok:true}, {text:e.distract, ok:false}]), track:true}));
+  if(tk.phrases.length){
+    items.push({kind:"card", title:"💬 Χρήσιμες φράσεις", body:"Οι καλοί συγγραφείς έχουν έτοιμες φράσεις για κάθε δουλειά:", list:tk.phrases.map(g => [g.items.join(" · "), g.name])});
+    const names = tk.phrases.map(g => g.name);
+    shuffle(tk.phrases.flatMap(g => g.items.map(p => ({p, g:g.name})))).slice(0, 6).forEach(x =>
+      items.push({kind:"mcq", label:"Σε ποιο κουτί ανήκει αυτή η φράση;", text:x.p, opts:names.map(nm => ({text:nm, ok:nm === x.g})), row:true}));
+  }
+  return items;
+}
+function stepToolkit(){
+  const rev = reviewItems(P.lang, 3), items = [];
+  if(rev.length) items.push({kind:"card", title:"🔁 Τα λάθη μου", body:"Πρώτα θυμήσου " + (rev.length === 1 ? "ένα λάθος" : rev.length + " λάθη") + " από προηγούμενες ασκήσεις.", btn:"Ας τα δούμε →"}, ...rev);
+  if(P.task.toolkit) items.push(...toolkitItems(P.task.toolkit));
+  runQueue("Εργαλειοθήκη", "Μάθε τις λέξεις και τη γραμματική που θα χρειαστείς για αυτό το κείμενο.", items, finishStep);
+}
+
+/* step 1: what does the task ask? */
+function stepUnderstand(){
+  const t = P.task;
+  const items = shuffle([...t.points.map(p => ({...p, ok:true})), ...t.distractors.map(d => ({...d, ok:false}))]);
+  let tries = 0, solved = false;
+  stage().innerHTML = head("Τι πρέπει να γράψεις;", "Διάβασε την εργασία. Πάτα όλα όσα ζητάει. Προσοχή: " + t.distractors.length + " δεν ζητιούνται!") + taskBox(t) +
+    `<div class="picks">${items.map((it, i) => `<button class="pick" type="button" data-i="${i}" aria-pressed="false"><span>${esc(it.icon)}</span><b lang="${P.lang}">${esc(it.text)}</b><small>${esc(it.greek)}</small></button>`).join("")}</div>
+     <p class="fb" aria-live="polite"></p><div class="nav"><button class="go" id="chk" type="button">Έλεγχος</button></div>`;
+  wireGreek();
+  const picks = [...stage().querySelectorAll(".pick")];
+  picks.forEach(b => b.onclick = () => { if(solved) return; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); picks.forEach(x => x.classList.remove("bad", "miss")); fb(""); });
+  $("chk").onclick = () => {
+    if(solved) return finishStep(tries === 1 ? 1 : tries === 2 ? .6 : .3);
+    if(!picks.some(b => b.getAttribute("aria-pressed") === "true")) return fb("Πάτα πρώτα αυτά που ζητάει η εργασία.", "bad");
+    tries++;
+    let wrong = 0, miss = 0;
+    picks.forEach(b => { const sel = b.getAttribute("aria-pressed") === "true", ok = items[b.dataset.i].ok; if(sel && !ok){ b.classList.add("bad"); wrong++; } if(!sel && ok) miss++; });
+    if(!wrong && !miss){
+      solved = true; sfx(true);
+      picks.forEach(b => { if(items[b.dataset.i].ok) b.classList.add("good"); else b.disabled = true; });
+      fb("✅ Μπράβο! Αυτά θα γράψεις στο κείμενό σου.", "ok");
+      $("chk").textContent = "Συνέχεια →"; $("chk").classList.add("ok");
+      return;
+    }
+    sfx(false);
+    fb((wrong ? wrong + (wrong === 1 ? " δεν ζητιέται" : " δεν ζητιούνται") : "") + (wrong && miss ? " και " : "") + (miss ? "λείπ" + (miss === 1 ? "ει 1" : "ουν " + miss) : "") + ". Διάβασε ξανά την εργασία!", "bad");
+  };
+}
+
+/* step 2: build model sentences with tiles */
+function stepBuild(){
+  const list = P.task.points.filter(p => p.build && p.build.answer.length > 1);
+  if(!list.length) return finishStep(1);
+  let k = 0, got = 0;
+  const one = () => {
+    const p = list[k], b = p.build;
+    let tries = 0, done = false;
+    let tray = [...b.answer, ...b.extra].map((w, id) => ({w, id}));
+    do { tray = shuffle(tray); } while(tray.length > 2 && tray.slice(0, b.answer.length).map(x => x.w).join(" ") === b.answer.join(" "));
+    let line = [];
+    stage().innerHTML = head("Φτιάξε την πρόταση", "Πάτα τις λέξεις με τη σωστή σειρά. " + (b.extra.length ? b.extra.length + " λέξεις είναι παγίδες!" : "")) +
+      `<p class="count">Πρόταση ${k + 1} από ${list.length}</p>
+       <div class="cue"><span class="chip">${esc(p.icon)} <span lang="${P.lang}">${esc(p.text)}</span></span></div>
+       <p class="gk">🇬🇷 ${esc(b.greek)}</p>
+       <div class="track" id="track" data-empty="Πάτα τις λέξεις για να μπουν εδώ"></div>
+       <div class="tray" id="tray"></div>
+       <p class="bigans" id="ans" hidden lang="${P.lang}"></p>
+       <p class="fb" aria-live="polite"></p>
+       <div class="nav"><button class="btn left" id="clr" type="button">Καθάρισμα</button><button class="go" id="chk" type="button">Έλεγχος</button></div>`;
+    const draw = () => {
+      $("track").innerHTML = line.map(x => `<button class="tile" type="button" data-id="${x.id}" lang="${P.lang}">${esc(x.w)}</button>`).join("");
+      $("tray").innerHTML = tray.filter(x => !line.includes(x)).map(x => `<button class="tile" type="button" data-id="${x.id}" lang="${P.lang}">${esc(x.w)}</button>`).join("");
+      $("track").querySelectorAll(".tile").forEach(el => el.onclick = () => { if(done) return; line = line.filter(x => x.id !== +el.dataset.id); $("track").className = "track"; fb(""); draw(); });
+      $("tray").querySelectorAll(".tile").forEach(el => el.onclick = () => { if(done) return; line.push(tray.find(x => x.id === +el.dataset.id)); $("track").className = "track"; fb(""); draw(); });
+    };
+    draw();
+    $("clr").onclick = () => { if(done) return; line = []; $("track").className = "track"; fb(""); draw(); };
+    const end = good => {
+      done = true;
+      got += good ? (tries === 0 ? 1 : .5) : 0;
+      $("ans").textContent = b.full; $("ans").className = "bigans" + (good ? "" : " show"); $("ans").hidden = false;
+      $("clr").hidden = true;
+      $("chk").textContent = k + 1 < list.length ? "Επόμενη →" : "Συνέχεια →"; $("chk").classList.add("ok");
+    };
+    $("chk").onclick = () => {
+      if(done){ k++; return k < list.length ? one() : finishStep(got / list.length); }
+      if(!line.length) return fb("Βάλε πρώτα λέξεις στη γραμμή.", "bad");
+      const got1 = line.map(x => x.w.toLowerCase()), want = b.answer.map(w => w.toLowerCase());
+      const bad = got1.findIndex((w, i) => w !== want[i]);
+      if(bad === -1 && got1.length === want.length){ sfx(true); $("track").className = "track ok"; fb(tries ? "✅ Σωστά!" : "✅ Μπράβο! Σωστά με την πρώτη!", "ok"); return end(true); }
+      if(bad === -1) return fb("Σωστά ως εδώ! Συνέχισε.", "ok");
+      if(tries === 0) addMistake({lang:P.lang, q:"🇬🇷 " + b.greek, right:b.full, wrong:line.map(x => x.w).join(" "), why:""});
+      tries++; sfx(false);
+      $("track").className = "track bad";
+      const el = $("track").querySelectorAll(".tile")[bad]; if(el) el.classList.add("wrong");
+      if(tries >= 3){ fb("Δες τη σωστή πρόταση και θυμήσου την!", "bad"); return end(false); }
+      fb("Η λέξη " + (bad + 1) + " (κόκκινη) δεν είναι σωστή. Δοκίμασε ξανά!", "bad");
+    };
+  };
+  one();
+}
+
+/* step 3: make sentences longer, join them, opening and closing */
+function stepConnect(){
+  const t = P.task, essay = isEssay(t), qs = [];
+  t.stretch.forEach(s => qs.push({kind:"mcq", label:"Κάνε την πρόταση μεγαλύτερη! Ποια είναι σωστή;", text:s.base, mq:"Πιο μεγάλη πρόταση: «" + s.base + "»", opts:shuffle(s.options), track:true}));
+  t.linkers.forEach(l => qs.push({kind:"mcq", label:"Ποια λέξη ενώνει τις δύο προτάσεις;", text:l.text, greek:l.greek, row:true, track:true, opts:shuffle(l.options.map(o => ({text:o, ok:o === l.answer})))}));
+  if(t.openings.length) qs.push({kind:"mcq", label:essay ? "Ποια είναι καλή εισαγωγή;" : "Πώς ξεκινάς;", opts:shuffle(t.openings), save:"opening"});
+  if(t.closings.length) qs.push({kind:"mcq", label:essay ? "Ποιος είναι καλός επίλογος;" : "Πώς τελειώνεις;", opts:shuffle(t.closings), save:"closing"});
+  const linkHelp = [...new Set(t.linkers.map(l => l.answer.toLowerCase()))].join(", ") || "and, but, because";
+  runQueue("Ένωσε και μεγάλωσε", "Οι καλές προτάσεις είναι μεγαλύτερες και ενωμένες με " + linkHelp + "…", qs, finishStep);
+}
+
+/* step 4: the student's own ideas in sentence frames */
+const joinFrame = (f, v) => (f.before + " " + v + (/^[.,!?;:]/.test(f.after) ? "" : " ") + f.after).replace(/\s+/g, " ").trim();
+function planSentences(){
+  return P.task.points.map((p, i) => {
+    const s = p.frames.map((f, j) => (P.plan[i][j] || "").trim() ? joinFrame(f, P.plan[i][j].trim()) : "").filter(Boolean);
+    const own = (P.plan[i].own || "").trim();
+    if(own) s.push(own);
+    return s;
+  });
+}
+function planText(){
+  const paras = (P.task.paragraphs || 1) > 1;
+  const body = paras ? planSentences().filter(s => s.length).map(s => s.join(" ")).join("\n\n") : planSentences().flat().join(" ");
+  return [P.opening, body, P.closing].filter(Boolean).join(paras ? "\n\n" : "\n");
+}
+function stepPlan(){
+  const t = P.task, tk = toolkitWords(t);
+  let lastInput = null;
+  stage().innerHTML = head("Οι δικές σου ιδέες", "Γράψε για τη δική σου ζωή και γνώμη! Συμπλήρωσε τουλάχιστον μία πρόταση για κάθε κουτί. Μπορείς να πατήσεις ένα παράδειγμα ή να γράψεις δικό σου.") +
+    `<div class="points">${t.points.map((p, i) => `<div class="pcard" data-p="${i}"><h4>${esc(p.icon)} <span lang="${P.lang}">${esc(p.text)}</span> <small>${esc(p.greek)}</small></h4>
+       ${p.frames.map((f, j) => `<div><label class="frame" lang="${P.lang}"><span>${esc(f.before)}</span><input type="text" data-p="${i}" data-f="${j}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(f.before + " … " + f.after)}"><span>${esc(f.after)}</span></label>
+         <div class="chips">${f.options.map(o => `<button type="button" data-p="${i}" data-f="${j}" data-v="${esc(o)}" lang="${P.lang}">${esc(o)}</button>`).join("")}</div></div>`).join("")}
+       <label class="frame"><input class="own" type="text" data-p="${i}" data-f="own" placeholder="+ μια δική σου πρόταση (αν θέλεις)" autocomplete="off" spellcheck="false" lang="${P.lang}"></label></div>`).join("")}</div>
+     ${tk.length ? `<div class="tkbar"><h4>🧰 Πάτα για να βάλεις μια λέξη ή φράση στο κουτί «δική σου πρόταση»</h4><div class="chips" id="tkChips">${tk.map(w => `<button type="button" data-w="${esc(w)}" lang="${P.lang}">${esc(w)}</button>`).join("")}</div></div>` : ""}
+     <div class="preview"><h4>Το σχέδιό μου</h4><p id="pv" lang="${P.lang}"></p></div>
+     <p class="fb" aria-live="polite"></p>
+     <div class="nav"><button class="go" id="nxt" type="button">Συνέχεια →</button></div>`;
+  const inputs = [...stage().querySelectorAll("input[data-p]")];
+  inputs.forEach(inp => { const v = P.plan[inp.dataset.p][inp.dataset.f]; if(v) inp.value = v; });
+  const update = () => {
+    const s = planSentences();
+    stage().querySelectorAll(".pcard").forEach((c, i) => c.classList.toggle("full", s[i].length > 0));
+    $("pv").textContent = planText();
+    $("nxt").disabled = s.some(x => !x.length);
+  };
+  inputs.forEach(inp => {
+    inp.addEventListener("input", () => { P.plan[inp.dataset.p][inp.dataset.f] = inp.value; update(); });
+    inp.addEventListener("focus", () => { if(inp.dataset.f === "own") lastInput = inp; });
+  });
+  stage().querySelectorAll(".pcard .chips button").forEach(b => b.onclick = () => {
+    P.plan[b.dataset.p][b.dataset.f] = b.dataset.v;
+    stage().querySelector(`input[data-p="${b.dataset.p}"][data-f="${b.dataset.f}"]`).value = b.dataset.v;
+    update();
+  });
+  stage().querySelectorAll("#tkChips button").forEach(b => b.onclick = () => {
+    const inp = lastInput || inputs.filter(x => x.dataset.f === "own").find(x => !x.value.trim()) || inputs.filter(x => x.dataset.f === "own").pop();
+    if(!inp) return;
+    inp.value = (inp.value.trim() + " " + b.dataset.w).trim() + " ";
+    P.plan[inp.dataset.p].own = inp.value; inp.focus(); lastInput = inp; update();
+  });
+  $("nxt").onclick = () => finishStep(1);
+  update();
+}
+
+/* step 5: write the whole text */
+const OPEN = {en:["hi","hello","dear","hey"], de:["hallo","liebe","lieber","hi","hey"]};
+const CLOSE = {en:["bye","love","write soon","write back","see you","best wishes","take care","from"], de:["tschüss","liebe grüße","viele grüße","bis bald","schreib bald","dein","deine","ciao"]};
+const LINKW = {en:["and","but","because","so","or","also","then","when","although","however","which"], de:["und","aber","denn","weil","oder","auch","dann","dass","obwohl","wenn"]};
+const lowS = s => " " + String(s).toLowerCase().replace(/[’`]/g, "'").replace(/[^\p{L}\p{N}'\s]/gu, " ").replace(/\s+/g, " ").trim() + " ";
+function checks(text){
+  const t = P.task, L = P.lang, [min, max] = range(t);
+  const flat = lowS(text);
+  const has = k => { const x = lowS(k); return x.trim() && flat.includes(x); };
+  const n = text.trim() ? text.trim().split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length : 0;
+  const words = flat.trim().split(" ");
+  const firstOf = o => (o.find(x => x.ok) || {text:""}).text.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean)[0];
+  const opens = OPEN[L].concat(firstOf(t.openings) || []), closes = CLOSE[L].concat(firstOf(t.closings) || []);
+  const tail = " " + words.slice(-12).join(" ") + " ";
+  const sentences = text.trim().split(/(?<=[.!?])\s+|\n+/).map(s => s.trim().replace(/^[^\p{L}\p{N}]+/u, "")).filter(Boolean);
+  const caps = sentences.length > 0 && sentences.every(s => /^[\p{Lu}\p{N}]/u.test(s)) && !(L === "en" && /(^|[\s,])i([\s,']|$)/.test(text));
+  const ends = (text.match(/[.!?]/g) || []).length;
+  const found = LINKW[L].map(w => [w, words.filter(x => x === w).length]).filter(x => x[1]);
+  const nLinks = sum(found.map(x => x[1]));
+  const short = s => s.length > 45 ? s.slice(0, 42).replace(/\s\S*$/, "") + "…" : s;
+  const openOk = t.openWords && t.openWords.length ? t.openWords.some(w => lowS(sentences.slice(0, 2).join(" ")).includes(lowS(w))) : opens.includes(words[0]);
+  const closeOk = t.closeWords && t.closeWords.length ? t.closeWords.some(w => lowS(words.slice(-45).join(" ")).includes(lowS(w))) : closes.some(c => tail.includes(" " + c + " "));
+  const essay = isEssay(t);
+  const needP = t.paragraphs || 1, nP = text.split(/\n+/).filter(x => x.trim()).length;
+  const tk = toolkitWords(t), used = tk.filter(has), needTk = Math.min(3, tk.length);
+  return [
+    ...t.points.map(p => ({ok:p.keywords.some(has), label:p.icon + " " + p.greek, part:"content"})),
+    {ok:n >= min && n <= max + 10, label:n + " λέξεις (στόχος " + t.words + ")", part:"words", n, min, max},
+    {ok:openOk, label:(essay ? "Καλή εισαγωγή" : "Ξεκινάς σωστά") + " (π.χ. " + short((t.openings.find(o => o.ok) || {text:"Hi!"}).text) + ")", part:"org"},
+    {ok:closeOk, label:(essay ? "Επίλογος" : "Τελειώνεις σωστά") + " (π.χ. " + short((t.closings.find(o => o.ok) || {text:"Bye!"}).text) + ")", part:"org"},
+    ...(needP > 1 ? [{ok:nP >= needP, label:"Παράγραφοι: " + nP + " (στόχος " + needP + "+, πάτα Enter για νέα παράγραφο)", part:"org"}] : []),
+    {ok:caps, label:"Κεφαλαίο γράμμα στην αρχή κάθε πρότασης" + (L === "en" ? " και στο I" : ""), part:"lang"},
+    {ok:ends >= Math.max(2, Math.round(n / 14)) && /[.!?,]\s*[\p{L}]*\s*$/u.test(text.trim()), label:"Τελεία (.) ή ! στο τέλος των προτάσεων", part:"lang"},
+    {ok:nLinks >= 2, label:"Ενωτικές λέξεις: " + (found.length ? found.map(x => x[0] + (x[1] > 1 ? " ×" + x[1] : "")).join(", ") : "καμία ακόμα"), part:"org"},
+    ...(needTk ? [{ok:used.length >= needTk, label:"🧰 Λέξεις/φράσεις από την εργαλειοθήκη: " + used.length + " (στόχος " + needTk + "+)", part:"lang", used}] : [])
+  ];
+}
+function stepWrite(){
+  const t = P.task, again = P.attempts > 0, tk = toolkitWords(t);
+  stage().innerHTML = head("Γράψε το κείμενό σου", (again ? "Αυτή τη φορά προσπάθησε χωρίς να κοιτάς το σχέδιο!" : "Γράψε όλο το κείμενο μόνος/μόνη σου. Το σχέδιό σου είναι δίπλα για βοήθεια.") + ((t.paragraphs || 1) > 1 ? " Χώρισε το κείμενο σε παραγράφους." : "")) + taskBox(t) +
+    `<div class="wgrid">
+       <div><textarea id="txt" lang="${P.lang}" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc((t.openings.find(o => o.ok) || {text:""}).text)} …" aria-label="Το κείμενό μου"></textarea></div>
+       <div class="side">
+         <details class="plan"${again ? "" : " open"}><summary>📝 Το σχέδιό μου</summary><p lang="${P.lang}">${esc(planText())}</p></details>
+         ${tk.length ? `<details class="plan" open><summary>🧰 Η εργαλειοθήκη μου</summary><div class="tkused" id="tkUsed"></div></details>` : ""}
+         <div class="meter" id="meter"><i></i><span></span></div>
+         <ul class="checks" id="checks"></ul>
+       </div>
+     </div>
+     <div id="report" class="report" hidden></div>
+     <div class="nav"><button class="go" id="chk" type="button">Έλεγχος</button><button class="go ok" id="fin" type="button" hidden>Τέλος →</button></div>`;
+  wireGreek();
+  const ta = $("txt");
+  ta.value = P.text;
+  let checked = false, score = 0, run = 0;
+  const live = () => {
+    P.text = ta.value;
+    const c = checks(ta.value), w = c.find(x => x.part === "words"), u = c.find(x => x.used);
+    $("meter").classList.toggle("ok", w.ok);
+    $("meter").querySelector("i").style.width = Math.min(100, Math.round(w.n / w.max * 100)) + "%";
+    $("meter").querySelector("span").textContent = w.n + " λέξεις · στόχος " + t.words;
+    $("checks").innerHTML = c.map(x => `<li class="${x.ok ? "ok" : checked ? "no" : ""}">${esc(x.label)}</li>`).join("");
+    if($("tkUsed")) $("tkUsed").innerHTML = tk.map(wd => `<span class="${u && u.used.includes(wd) ? "on" : ""}" lang="${P.lang}">${u && u.used.includes(wd) ? "✔ " : ""}${esc(wd)}</span>`).join("");
+    return c;
+  };
+  ta.addEventListener("input", live);
+  live();
+  $("chk").onclick = async () => {
+    if(!ta.value.trim()) return;
+    checked = true;
+    const my = ++run;
+    const c = live(), okN = c.filter(x => x.ok).length, ratio = okN / c.length;
+    const wd = c.find(x => x.part === "words"), lenF = wd.n >= wd.min ? 1 : Math.max(.2, wd.n / wd.min);
+    score = ratio * lenF;
+    sfx(ratio >= .6);
+    const missing = c.filter(x => !x.ok);
+    const rep = $("report");
+    rep.hidden = false;
+    rep.innerHTML = `<h4>${okN} από ${c.length} ελέγχους σωστά</h4>
+      ${missing.length ? `<p class="why">Διόρθωσε: ${esc(missing.map(x => x.label).join(" · "))}. Άλλαξε το κείμενο και πάτα ξανά Έλεγχος.</p>` : `<p class="why ok">✅ Τέλεια! Το κείμενό σου έχει όλα όσα χρειάζεται.</p>`}
+      ${lenF < 1 ? `<p class="why">✂️ Το κείμενό σου είναι πολύ μικρό (${wd.n} από τουλάχιστον ${wd.min} λέξεις), γι’ αυτό ο βαθμός του κειμένου μειώνεται. Γράψε κι άλλο!</p>` : ""}
+      <div class="ai" id="ai" hidden></div>
+      <div class="model"><h4>Δες ένα παράδειγμα</h4><p lang="${P.lang}">${esc(t.model)}</p>${t.modelGreek ? `<button class="grbtn" type="button" data-gr>🇬🇷 Στα ελληνικά</button><p class="gr" hidden>${esc(t.modelGreek)}</p>` : ""}</div>`;
+    wireGreek();
+    $("chk").textContent = "Έλεγχος ξανά"; $("chk").className = "btn";
+    $("fin").hidden = false; $("fin").disabled = true;
+    const r = await aiFeedback(ta.value);
+    if(my !== run || !$("fin")) return;
+    if(r){
+      const n3 = v => Math.max(0, Math.min(3, +v || 0));
+      score = (.4 * ratio + .6 * (n3(r.content) + n3(r.organisation) + n3(r.language)) / 9) * lenF;
+    }
+    $("fin").disabled = false;
+  };
+  $("fin").onclick = () => finishStep(score);
+}
+async function aiFeedback(text){
+  const sample = window.claude && window.claude.use ? await claude.use("sample") : null;
+  const box = $("ai");
+  if(!sample || !box) return null;
+  const t = P.task, {lang, desc} = levelInfo(t.level);
+  box.hidden = false; box.innerHTML = '<p style="margin:0"><span class="spin"></span>Ο δάσκαλος Claude διαβάζει το κείμενό σου…</p>';
+  try {
+    const r = await sample.json(`You are a kind ${lang} teacher of Greek students. Class level: ${t.level}: ${desc}.
+Writing task: ${t.prompt}
+Things to write about: ${t.points.map(p => p.text).join("; ")}
+Target length: ${t.words} words.
+Student's text:
+"""
+${text.slice(0, 4000)}
+"""
+Give short, encouraging feedback suitable for this level, and mark it fairly for this level (as an exam examiner would, but kindly). Correct only real mistakes that matter at this level (at most 3). Never rewrite the whole text.
+Reply with JSON only:
+{"content": 0-3, "organisation": 0-3, "language": 0-3,
+ "well": ["1 or 2 short things the student did well, in simple Greek"],
+ "fix": [{"wrong": "the exact words from the text", "right": "the corrected words", "why": "very short reason in simple Greek"}],
+ "tip": "one short tip in simple Greek for next time"}`, {modelTier:"default"});
+    if(!$("ai")) return r;
+    const n = v => Math.max(0, Math.min(3, +v || 0));
+    const fixes = (Array.isArray(r.fix) ? r.fix : []).slice(0, 3).filter(f => f && f.wrong && f.right);
+    fixes.forEach(f => addMistake({lang:P.lang, q:"Από το κείμενό σου: ποιο είναι σωστό;", right:String(f.right), wrong:String(f.wrong), why:String(f.why || "")}));
+    box.innerHTML = `<h4>🤖 Σχόλια από τον Claude</h4>
+      <div class="scores"><span>Περιεχόμενο ${"★".repeat(n(r.content))}${"☆".repeat(3 - n(r.content))}</span><span>Οργάνωση ${"★".repeat(n(r.organisation))}${"☆".repeat(3 - n(r.organisation))}</span><span>Γλώσσα ${"★".repeat(n(r.language))}${"☆".repeat(3 - n(r.language))}</span></div>
+      ${Array.isArray(r.well) && r.well.length ? `<ul>${r.well.slice(0, 2).map(w => `<li>👍 ${esc(w)}</li>`).join("")}</ul>` : ""}
+      ${fixes.map(f => `<div class="fix"><div lang="${P.lang}"><s>${esc(f.wrong)}</s> → <b>${esc(f.right)}</b></div><span>${esc(f.why)}</span></div>`).join("")}
+      ${fixes.length ? `<p class="muted" style="margin:0">Τα λάθη μπήκαν στη λίστα «Τα λάθη μου» για εξάσκηση.</p>` : ""}
+      ${r.tip ? `<p style="margin:0">💡 ${esc(r.tip)}</p>` : ""}`;
+    return r;
+  } catch(e){
+    if($("ai")) box.hidden = true;
+    return null;
+  }
+}
+
+/* results: practice is 1/3 of the mark, the student's own text 2/3 */
+function showResults(){
+  const prac = mean(P.acc.slice(0, 5)), writ = P.acc[5] || 0;
+  const mark = round1(20 * (prac / 3 + writ * 2 / 3)), pass = mark >= passMark();
+  saveRes(P.task.id, mark, P.text);
+  renderSteps();
+  $("steps").querySelectorAll("li").forEach(li => li.className = "done");
+  const nMk = loadMk().filter(m => m.lang === P.lang).length;
+  stage().innerHTML = `<div class="res"><p class="big">${pass ? (mark >= 17 ? "🏆" : "🎉") : "💪"}</p>
+    <p class="mark ${pass ? "pass" : "fail"}">${String(mark).replace(".", ",")} <small>/ 20</small></p>
+    <h3 style="margin:0;font-size:1.5rem">${pass ? "Πέρασες! Μπράβο!" : "Δεν έπιασες ακόμη τη βάση (" + String(passMark()).replace(".", ",") + ")."}</h3>
+    <ol>
+      <li><span>🧰–📝 Εξάσκηση (1/3)</span><span>${String(round1(prac * 20 / 3)).replace(".", ",")} / 6,7</span></li>
+      <li><span>✍️ Το κείμενό μου (2/3)</span><span>${String(round1(writ * 40 / 3)).replace(".", ",")} / 13,3</span></li>
+      ${STEPS.map((s, i) => `<li class="sub"><span>${s[0]} ${s[1]}</span><span>${"⭐".repeat(starsOf(P.acc[i]))}${"☆".repeat(3 - starsOf(P.acc[i]))}</span></li>`).join("")}
+    </ol>
+    ${pass ? "" : `<div class="help"><p>Κάνε αυτά και ξαναδοκίμασε:</p>
+      ${nMk ? `<button class="btn" id="drillBtn" type="button">🔁 Εξάσκηση στα λάθη μου (${nMk})</button>` : ""}
+      <button class="btn" id="againTk" type="button">🧰 Ξανά η εργαλειοθήκη (γραμματική και λέξεις)</button></div>`}
+    <p class="muted" id="saveNote" style="margin:0">${PREVIEW ? "👀 Student view: not saved." : online() && STU ? "☁️ Αποθήκευση του βαθμού…" : online() ? "" : IS_STU ? "Ο βαθμός αποθηκεύτηκε σε αυτή τη συσκευή." : "Teacher try-out: not saved to the Sheet."}</p>
+    <div class="nav" style="justify-content:center"><button class="btn" id="again" type="button">↻ Ξανά η εργασία</button><button class="go" id="back" type="button">${IS_STU || PREVIEW ? "Άλλη εργασία" : "Back to tasks"}</button></div></div>`;
+  $("again").onclick = () => play(P.task);
+  $("back").onclick = home;
+  if($("drillBtn")) $("drillBtn").onclick = () => drill(P.lang, P.task);
+  if($("againTk")) $("againTk").onclick = () => toolkitOnly(P.task);
+  if(online() && STU && !PREVIEW){
+    const t = P.task, d = new Date(), pad = n => String(n).padStart(2, "0");
+    const body = {action:"result", pw:STU.pw, name:STU.name, cls:((STU.classes || []).find(c => levelOf(c) === t.level)) || stuClass() || t.level, game:t.id, code:t.level + "-W", task:t.task || "", desc:descOf(t),
+                  first:round1(prac * 20 / 3), second:round1(writ * 40 / 3), total:20, mark, score:mark, secs:Math.round((Date.now() - P.t0) / 1000)};
+    GRADES.push([d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()), "", STU.name, body.cls, body.code, body.first, body.second, 20, mark, mark, body.secs, t.id, t.task]);
+    saveGrades();
+    postResult(body).then(ok => { if($("saveNote")) $("saveNote").textContent = ok ? "☁️ Ο βαθμός σου αποθηκεύτηκε. Τον βλέπεις από κάθε συσκευή." : "⚠️ Δεν υπάρχει σύνδεση τώρα. Ο βαθμός θα σταλεί την επόμενη φορά."; });
+  }
+  sfx(pass);
+}
+
+/* the toolkit on its own: grammar and words again before a new try */
+function toolkitOnly(task){
+  P = {task, lang:langOf(task.level), acc:[], plan:[]};
+  show("play");
+  $("steps").hidden = true;
+  $("pTitle").textContent = (task.task ? task.task + " · " : "") + descOf(task);
+  $("pStars").textContent = "🧰";
+  runQueue("Εργαλειοθήκη", "Γραμματική και λέξεις για αυτή την εργασία. Μετά δοκίμασε ξανά!", task.toolkit ? toolkitItems(task.toolkit) : [], acc => {
+    stage().innerHTML = `<div class="res"><p class="big">💪</p><h3 style="margin:0;font-size:1.5rem">Σωστά: ${Math.round(acc * 100)}%. Τώρα ξανά η εργασία!</h3>
+      <div class="nav" style="justify-content:center"><button class="go" id="again" type="button">↻ Ξανά η εργασία</button><button class="btn" id="back" type="button">Πίσω</button></div></div>`;
+    $("again").onclick = () => play(task); $("back").onclick = home;
+  });
+}
+/* practise my mistakes (from the results screen or the library) */
+function drill(lang, task){
+  let items = reviewItems(lang, 8);
+  if(!items.length && task && task.toolkit) items = toolkitItems(task.toolkit).filter(i => i.track);
+  P = {task:task || {title:"Τα λάθη μου"}, lang, acc:[], plan:[]};
+  show("play");
+  $("steps").hidden = true;
+  $("pTitle").textContent = "🔁 Τα λάθη μου";
+  $("pStars").textContent = "⭐";
+  runQueue("Εξάσκηση στα λάθη μου", "Κάθε λάθος φεύγει από τη λίστα όταν το βρεις σωστά 2 φορές.", items, acc => {
+    stage().innerHTML = `<div class="res"><p class="big">${acc >= .8 ? "🎉" : "💪"}</p><h3 style="margin:0;font-size:1.5rem">Μπράβο! Σωστά: ${Math.round(acc * 100)}%</h3>
+      <p class="muted" style="margin:0">Λάθη που μένουν στη λίστα: ${loadMk().filter(m => m.lang === lang).length}</p>
+      <div class="nav" style="justify-content:center">${task && task.points ? `<button class="go" id="again" type="button">↻ Ξανά η εργασία</button>` : ""}<button class="btn" id="back" type="button">Πίσω</button></div></div>`;
+    if($("again")) $("again").onclick = () => play(task);
+    $("back").onclick = home;
+  });
+}
+
+/* ---------- start ---------- */
+showSound();
+const pending = new URLSearchParams(location.search).get("t");
+if(IS_STU){ showLibrary(); if(pending) goTask(pending); if(online() && STU){ postResult(null); loadGrades().then(() => { if(!$("library").hidden) showLibrary(); }); } }
+else { applyNums(); showSettings(); $("tLvl").value = $("lvl").value; $("words").value = WORDS[$("lvl").value.slice(1)]; fillSchoolSelect(); renderTasks(); show("teacher"); cloudInit(); }
+}
+</script></body></html>
