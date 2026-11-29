@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-theme="light" style="color-scheme: light;"><head><!-- frame-runtime --><!-- /frame-runtime --><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<html><head><!-- frame-runtime --><!-- /frame-runtime --><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>SKooL Writing Builder</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -166,6 +166,14 @@ button{cursor:pointer}
 .tray{display:flex;flex-wrap:wrap;gap:.5rem;min-height:3.2rem}
 .tile{font-size:clamp(1.15rem,2.8vw,1.5rem);background:var(--tile);color:var(--tile-ink);border:none;border-radius:10px;padding:.4rem .85rem;box-shadow:0 4px 0 var(--tile-edge);transition:transform .08s,box-shadow .08s;user-select:none}
 .tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tile-edge)}
+.tile{touch-action:none;-webkit-user-select:none;cursor:grab}
+.tile.dragging{opacity:.3}
+.ghost{position:fixed;z-index:60;pointer-events:none;margin:0;transform:scale(1.08) rotate(-2deg);box-shadow:0 12px 24px rgba(0,0,0,.3)!important}
+.dropmark{width:5px;align-self:stretch;min-height:2.4rem;background:var(--accent);border-radius:3px}
+.track .slot{align-self:stretch;width:12px;margin:0 -.35rem;border-radius:4px;cursor:pointer;position:relative}
+.track .slot.on::after{content:"";position:absolute;left:4px;top:.2rem;bottom:.2rem;width:4px;border-radius:2px;background:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.nav.start{justify-content:flex-start}
 .tile.wrong{background:var(--bad);color:#fff;box-shadow:0 4px 0 #7a1f1a}
 .bigans{margin:0;padding:.6rem 1rem;border-radius:14px;font-size:clamp(1.4rem,3.4vw,2.1rem);text-align:center;border:4px solid var(--ok);color:var(--ok)}
 .bigans.show{border-color:var(--bad);color:var(--ink)}
@@ -320,6 +328,34 @@ details.plan p{margin:.4rem 0 0;white-space:pre-line;font-weight:400;font-size:1
 .pvbar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-bottom:1rem;border:3px solid var(--tile-edge);background:color-mix(in srgb,var(--tile) 35%,var(--surface))}
 .pvbar span{flex:1 1 14rem;font-weight:400}
 
+/* task editor */
+#editor{display:grid;gap:.8rem}
+#editor[hidden]{display:none!important}
+.edbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:grid;gap:.6rem;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.edtop{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+.edtop h2{margin:0;font-size:1.3rem}
+.edready{display:flex;gap:.4rem;align-items:center;font-size:1rem}
+.edready input{width:1.3rem;height:1.3rem}
+.edbtns{display:flex;flex-wrap:wrap;gap:.5rem}
+.edbtns .armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.edask{display:flex;gap:.5rem;align-items:stretch}
+.edask textarea{flex:1;min-height:0;font-size:1rem;padding:.5rem .7rem;border-radius:12px}
+.edbody{display:grid;gap:.6rem}
+.edsec summary{cursor:pointer;font-size:1.15rem;color:var(--accent)}
+.edsec summary small{background:var(--bg);color:var(--muted);border-radius:999px;padding:0 .5rem;margin-left:.3rem;font-size:.85rem}
+.edsec[open] summary{margin-bottom:.7rem}
+.edgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.5rem .8rem}
+.edf{display:grid;gap:.2rem;font-size:.9rem}
+.edf.wide{grid-column:1/-1}
+.edf span{color:var(--muted)}
+.edf input,.edf textarea{font-size:1rem;font-weight:400;padding:.4rem .6rem;border-radius:10px;border:2px solid var(--track);background:var(--bg);color:var(--ink);width:100%;min-height:0}
+.edf input:focus,.edf textarea:focus{border-color:var(--accent);outline:none}
+.edit-item{border:2px solid var(--track);border-radius:12px;padding:.5rem .6rem;margin-bottom:.5rem;display:grid;gap:.4rem}
+.ehd{display:flex;gap:.3rem;align-items:center}
+.ehd b{margin-right:auto;color:var(--accent)}
+.ehd button{border:2px solid var(--track);background:var(--surface);color:var(--ink);border-radius:8px;padding:.1rem .5rem}
+.draft{background:var(--tile);color:var(--tile-ink);border-radius:8px;padding:.15rem .5rem;font-size:.85rem;margin-right:.2rem}
+
 /* toolkit */
 .rule{background:var(--bg);border-radius:16px;padding:.9rem 1rem;border-left:8px solid var(--tile-edge);display:grid;gap:.5rem}
 .rule h4{margin:0;font-size:clamp(1.2rem,3vw,1.5rem)}
@@ -369,7 +405,7 @@ details.plan p{margin:.4rem 0 0;white-space:pre-line;font-weight:400;font-size:1
 .res .help{display:grid;gap:.5rem;justify-items:center;background:color-mix(in srgb,var(--bad) 8%,var(--surface));border-radius:16px;padding:.8rem 1rem;width:min(100%,26rem)}
 .res .help p{margin:0}
 .res .help a{text-decoration:none}
-@media (prefers-reduced-motion: reduce){ .track.bad,.pick.bad{animation:none} .tile{transition:none} }
+@media (prefers-reduced-motion: reduce){ .track.bad,.pick.bad,.track .slot.on::after{animation:none} .tile{transition:none} }
 </style>
 
 <div class="wrap">
@@ -384,6 +420,9 @@ details.plan p{margin:.4rem 0 0;white-space:pre-line;font-weight:400;font-size:1
   
 
   <!-- teacher -->
+  
+
+  <!-- task editor (teacher) -->
   
 
   <!-- student library -->
@@ -427,21 +466,21 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 const SOURCE = (() => { try {
   const c = document.documentElement.cloneNode(true);
   c.querySelectorAll("script:not(#app)").forEach(x => x.remove());
-  c.querySelectorAll("#teacher, #pvBar").forEach(x => x.remove());   // students never get the teacher menu
+  c.querySelectorAll("#teacher, #pvBar, #editor").forEach(x => x.remove());   // students never get the teacher menu
   const head = c.querySelector("head");
   if(head && !head.querySelector("meta[charset]")){ const m = document.createElement("meta"); m.setAttribute("charset", "utf-8"); head.prepend(m); }
   if(head && !head.querySelector("meta[name=viewport]")){ const v = document.createElement("meta"); v.name = "viewport"; v.content = "width=device-width,initial-scale=1"; head.appendChild(v); }
   return "<!DOCTYPE html>\n" + c.outerHTML;
 } catch(e){ return ""; } })();
 const MARK = "[/*LIB" + "RARY*/]";
-const LIBRARY = [{"book":"","closeWords":["i love my family","that is my family","i love them","we are happy","this is all","bye","thank you"],"closings":[{"ok":true,"text":"I love my family!","why":""},{"ok":false,"text":"Hello! My name is Nikos.","why":"Αυτό είναι αρχή, όχι τέλος."},{"ok":false,"text":"Yours faithfully,","why":"Είναι πολύ επίσημο και δεν ταιριάζει εδώ."}],"desc":"Me and my family (Write about you and your family)","distractors":[{"greek":"το κατοικίδιό σου","icon":"🐶","text":"your pet"},{"greek":"το σπίτι σου","icon":"🏠","text":"your house"}],"id":"t1795976671795","kind":"Me and my family","level":"EA","linkers":[{"answer":"and","greek":"Έχω ένα σκύλο και μια γάτα.","options":["and","but","because"],"text":"I have got a dog ___ a cat."},{"answer":"but","greek":"Μπορώ να κολυμπάω, αλλά δεν μπορώ να τραγουδάω.","options":["but","because","and"],"text":"I can swim, ___ I can't sing."},{"answer":"because","greek":"Μου αρέσουν οι Κυριακές επειδή είμαστε όλοι στο σπίτι.","options":["because","but","and"],"text":"I like Sundays ___ we are all at home."}],"model":"Hello! My name is Nikos and I am nine years old. I have got a little sister. My mum can play the guitar. We like to eat pizza together. I love my family!","modelGreek":"Γεια σας! Με λένε Νίκο και είμαι εννέα χρονών. Έχω μια μικρή αδελφή. Η μαμά μου μπορεί να παίζει κιθάρα. Μας αρέσει να τρώμε πίτσα μαζί. Αγαπώ την οικογένειά μου!","openWords":["hello","hi","my name is","i am","this is my family","let me tell you","i want to tell you"],"openings":[{"ok":true,"text":"Hello! My name is Nikos.","why":""},{"ok":false,"text":"Dear Sir or Madam,","why":"Είναι πολύ επίσημο για ένα παιδικό κείμενο στην καθηγήτρια."},{"ok":false,"text":"I love my family!","why":"Αυτό είναι κατάλληλο για το τέλος, όχι για την αρχή."}],"page":"","paragraphs":1,"points":[{"build":{"answer":["I","am","nine","years","old"],"extra":["is","year"],"full":"I am nine years old.","greek":"Είμαι εννέα χρονών."},"frames":[{"after":".","before":"My name is","options":["Nikos","Maria","Elena"]},{"after":"years old.","before":"I am","options":["eight","nine","ten"]}],"greek":"το όνομα και η ηλικία σου","icon":"👦","keywords":["my name is","name","i am","i'm","years old","eight","nine","ten","eleven","old"],"text":"your name and age"},{"build":{"answer":["I","have","got","a","little","sister"],"extra":["has","am"],"full":"I have got a little sister.","greek":"Έχω μια μικρή αδελφή."},"frames":[{"after":".","before":"I have got","options":["a brother","a sister","two cousins"]},{"after":".","before":"In my family there are","options":["four people","five people","three people"]}],"greek":"ποιος είναι στην οικογένειά σου","icon":"👨‍👩‍👧","keywords":["i have got","have got","has got","mum","dad","mother","father","brother","sister","grandma","grandpa","parents","family","there are","people"],"text":"who is in your family"},{"build":{"answer":["My","mum","can","play","the","guitar"],"extra":["plays","cans"],"full":"My mum can play the guitar.","greek":"Η μαμά μου μπορεί να παίζει κιθάρα."},"frames":[{"after":".","before":"My mum can","options":["cook well","sing","swim"]},{"after":".","before":"My dad can","options":["run fast","play football","draw"]}],"greek":"κάτι που μπορεί να κάνει ένας από την οικογένειά σου","icon":"🎸","keywords":["can","cook","sing","swim","play","draw","run","dance","drive","football","guitar","help","my mum","my dad"],"text":"something a person in your family can do"},{"build":{"answer":["We","like","to","eat","pizza"],"extra":["likes","eats"],"full":"We like to eat pizza.","greek":"Μας αρέσει να τρώμε πίτσα."},"frames":[{"after":".","before":"On Saturdays we","options":["play games","go to the park","watch films"]},{"after":"together.","before":"We like","options":["playing football","watching TV","going to the beach"]}],"greek":"τι σας αρέσει να κάνετε μαζί","icon":"🍕","keywords":["we like","we","together","play","watch","go","park","beach","games","football","films","eat","pizza","weekend","saturday","sunday"],"text":"what you like to do together"}],"prompt":"Write a short text for your English teacher about you and your family.\nTell her:\n1) your name and how old you are\n2) who is in your family\n3) something a person in your family can do\n4) what you like to do together\nWrite 25–40 words.","promptGreek":"Γράψε ένα σύντομο κείμενο για την καθηγήτριά σου στα Αγγλικά για σένα και την οικογένειά σου.\nΠες της:\n1) πώς λέγεσαι και πόσο χρονών είσαι\n2) ποιος είναι στην οικογένειά σου\n3) κάτι που μπορεί να κάνει ένας από την οικογένειά σου\n4) τι σας αρέσει να κάνετε μαζί\nΓράψε 25–40 λέξεις.","stretch":[{"base":"I have got a sister.","options":[{"ok":true,"text":"I have got a sister and she is seven years old.","why":""},{"ok":false,"text":"I have got a sister and she are seven years old.","why":"Με το she λέμε is, όχι are."},{"ok":false,"text":"I has got a sister and she is seven years old.","why":"Με το I λέμε have got, όχι has got."}]},{"base":"My dad can cook.","options":[{"ok":true,"text":"My dad can cook very well.","why":""},{"ok":false,"text":"My dad can cooks very well.","why":"Μετά το can το ρήμα δεν παίρνει -s."},{"ok":false,"text":"My dad can to cook very well.","why":"Μετά το can δεν βάζουμε to."}]}],"task":"311","title":"Me and my family","toolkit":{"errors":[{"distract":"I have nine years old.","right":"I am nine years old.","why":"Για την ηλικία λέμε I am ... years old, όχι I have.","wrong":"I have nine years."},{"distract":"I has got a sister.","right":"I have got a sister.","why":"Δεν βάζουμε am μαζί με have. Λέμε I have got.","wrong":"I am have a sister."},{"distract":"My mum can to play the guitar.","right":"My mum can play the guitar.","why":"Μετά το can: ρήμα χωρίς -s και χωρίς to.","wrong":"My mum can plays the guitar."},{"distract":"We likes to eat pizza.","right":"We like to eat pizza.","why":"Λέμε like to + ρήμα, και με το we δεν βάζουμε -s.","wrong":"We like eat pizza."}],"gaps":[{"answer":"is","greek":"Με λένε Νίκο.","options":["is","am","are"],"text":"My name ___ Nikos.","why":""},{"answer":"years","greek":"Είμαι εννέα χρονών.","options":["years","year","age"],"text":"I am nine ___ old.","why":""},{"answer":"got","greek":"Έχω μια μικρή αδελφή.","options":["got","get","gots"],"text":"I have ___ a little sister.","why":""},{"answer":"play","greek":"Η μαμά μου μπορεί να παίζει κιθάρα.","options":["play","plays","playing"],"text":"My mum can ___ the guitar.","why":""}],"grammar":{"items":[{"answer":"have","greek":"","options":["have","has","am"],"text":"I ___ got a dog.","why":"Με το I λέμε have got."},{"answer":"has","greek":"","options":["has","have","is"],"text":"My dad ___ got a car.","why":"Με το my dad (he) λέμε has got."},{"answer":"cook","greek":"","options":["cook","cooks","cooking"],"text":"My mum can ___ well.","why":"Μετά το can το ρήμα μένει όπως είναι."},{"answer":"like","greek":"","options":["like","likes","liking"],"text":"We ___ to eat pizza.","why":"Με το we το ρήμα δεν παίρνει -s."},{"answer":"run","greek":"","options":["run","runs","to run"],"text":"My sister can ___ fast.","why":"Μετά το can: ρήμα χωρίς -s και χωρίς to."}],"rule":"Με I, you, we, they λέμε have got: I have got a brother.\nΜε he, she, my mum λέμε has got: My mum has got a car.\nΜετά το can βάζουμε το ρήμα όπως είναι, χωρίς -s και χωρίς to: She can swim.\nΜετά το we, I, you, they το ρήμα δεν παίρνει -s: We like pizza.","title":"have got and can"},"phrases":[{"items":["Hello!","My name is ...","I am ... years old."],"name":"Ξεκινάω"},{"items":["I have got ...","In my family there are ...","My mum can ..."],"name":"Μιλάω για την οικογένειά μου"},{"items":["We like to ...","On Saturdays we ...","We ... together."],"name":"Λέω τι κάνουμε μαζί"},{"items":["I love my family!","This is my family.","We are happy."],"name":"Τελειώνω"}],"words":[{"en":"my name is","gr":"με λένε"},{"en":"years old","gr":"χρονών"},{"en":"have got","gr":"έχω"},{"en":"little sister","gr":"μικρή αδελφή"},{"en":"can play","gr":"μπορώ να παίζω"},{"en":"the guitar","gr":"η κιθάρα"},{"en":"like to eat","gr":"μου αρέσει να τρώω"},{"en":"pizza","gr":"πίτσα"},{"en":"together","gr":"μαζί"},{"en":"family","gr":"οικογένεια"}]},"topic":"Write about you and your family","words":"25–40"}];
+const LIBRARY = [{"book":"","closeWords":["i love my family","that is my family","i love them","we are happy","this is all","bye","thank you"],"closings":[{"ok":true,"text":"I love my family!","why":""},{"ok":false,"text":"Hello! My name is Nikos.","why":"Αυτό είναι αρχή, όχι τέλος."},{"ok":false,"text":"Yours faithfully,","why":"Είναι πολύ επίσημο και δεν ταιριάζει εδώ."}],"desc":"Me and my family (Write about you and your family)","distractors":[{"greek":"το κατοικίδιό σου","icon":"🐶","text":"your pet"},{"greek":"το σπίτι σου","icon":"🏠","text":"your house"}],"id":"t1795976671795","kind":"Me and my family","level":"EA","linkers":[{"answer":"and","greek":"Έχω ένα σκύλο και μια γάτα.","options":["and","but","because"],"text":"I have got a dog ___ a cat."},{"answer":"but","greek":"Μπορώ να κολυμπάω, αλλά δεν μπορώ να τραγουδάω.","options":["but","because","and"],"text":"I can swim, ___ I can't sing."},{"answer":"because","greek":"Μου αρέσουν οι Κυριακές επειδή είμαστε όλοι στο σπίτι.","options":["because","but","and"],"text":"I like Sundays ___ we are all at home."}],"model":"Hello! My name is Nikos and I am nine years old. I have got a little sister. My mum can play the guitar. We like to eat pizza together. I love my family!","modelGreek":"Γεια σας! Με λένε Νίκο και είμαι εννέα χρονών. Έχω μια μικρή αδελφή. Η μαμά μου μπορεί να παίζει κιθάρα. Μας αρέσει να τρώμε πίτσα μαζί. Αγαπώ την οικογένειά μου!","openWords":["hello","hi","my name is","i am","this is my family","let me tell you","i want to tell you"],"openings":[{"ok":true,"text":"Hello! My name is Nikos.","why":""},{"ok":false,"text":"Dear Sir or Madam,","why":"Είναι πολύ επίσημο για ένα παιδικό κείμενο στην καθηγήτρια."},{"ok":false,"text":"I love my family!","why":"Αυτό είναι κατάλληλο για το τέλος, όχι για την αρχή."}],"page":"","paragraphs":1,"points":[{"build":{"answer":["I","am","nine","years","old"],"extra":["is","year"],"full":"I am nine years old.","greek":"Είμαι εννέα χρονών."},"frames":[{"after":".","before":"My name is","options":["Nikos","Maria","Elena"]},{"after":"years old.","before":"I am","options":["eight","nine","ten"]}],"greek":"το όνομα και η ηλικία σου","icon":"👦","keywords":["my name is","name","i am","i'm","years old","eight","nine","ten","eleven","old"],"text":"your name and age"},{"build":{"answer":["I","have","got","a","little","sister"],"extra":["has","am"],"full":"I have got a little sister.","greek":"Έχω μια μικρή αδελφή."},"frames":[{"after":".","before":"I have got","options":["a brother","a sister","two cousins"]},{"after":".","before":"In my family there are","options":["four people","five people","three people"]}],"greek":"ποιος είναι στην οικογένειά σου","icon":"👨‍👩‍👧","keywords":["i have got","have got","has got","mum","dad","mother","father","brother","sister","grandma","grandpa","parents","family","there are","people"],"text":"who is in your family"},{"build":{"answer":["My","mum","can","play","the","guitar"],"extra":["plays","cans"],"full":"My mum can play the guitar.","greek":"Η μαμά μου μπορεί να παίζει κιθάρα."},"frames":[{"after":".","before":"My mum can","options":["cook well","sing","swim"]},{"after":".","before":"My dad can","options":["run fast","play football","draw"]}],"greek":"κάτι που μπορεί να κάνει ένας από την οικογένειά σου","icon":"🎸","keywords":["can","cook","sing","swim","play","draw","run","dance","drive","football","guitar","help","my mum","my dad"],"text":"something a person in your family can do"},{"build":{"answer":["We","like","to","eat","pizza"],"extra":["likes","eats"],"full":"We like to eat pizza.","greek":"Μας αρέσει να τρώμε πίτσα."},"frames":[{"after":".","before":"On Saturdays we","options":["play games","go to the park","watch films"]},{"after":"together.","before":"We like","options":["playing football","watching TV","going to the beach"]}],"greek":"τι σας αρέσει να κάνετε μαζί","icon":"🍕","keywords":["we like","we","together","play","watch","go","park","beach","games","football","films","eat","pizza","weekend","saturday","sunday"],"text":"what you like to do together"}],"prompt":"Write a short text for your English teacher about you and your family.\nTell her:\n1) your name and how old you are\n2) who is in your family\n3) something a person in your family can do\n4) what you like to do together\nWrite 25–40 words.","promptGreek":"Γράψε ένα σύντομο κείμενο για την καθηγήτριά σου στα Αγγλικά για σένα και την οικογένειά σου.\nΠες της:\n1) πώς λέγεσαι και πόσο χρονών είσαι\n2) ποιος είναι στην οικογένειά σου\n3) κάτι που μπορεί να κάνει ένας από την οικογένειά σου\n4) τι σας αρέσει να κάνετε μαζί\nΓράψε 25–40 λέξεις.","stretch":[{"base":"I have got a sister.","options":[{"ok":true,"text":"I have got a sister and she is seven years old.","why":""},{"ok":false,"text":"I have got a sister and she are seven years old.","why":"Με το she λέμε is, όχι are."},{"ok":false,"text":"I has got a sister and she is seven years old.","why":"Με το I λέμε have got, όχι has got."}]},{"base":"My dad can cook.","options":[{"ok":true,"text":"My dad can cook very well.","why":""},{"ok":false,"text":"My dad can cooks very well.","why":"Μετά το can το ρήμα δεν παίρνει -s."},{"ok":false,"text":"My dad can to cook very well.","why":"Μετά το can δεν βάζουμε to."}]}],"task":"311","title":"Me and my family","toolkit":{"errors":[{"distract":"I have nine years old.","right":"I am nine years old.","why":"Για την ηλικία λέμε I am ... years old, όχι I have.","wrong":"I have nine years."},{"distract":"I has got a sister.","right":"I have got a sister.","why":"Δεν βάζουμε am μαζί με have. Λέμε I have got.","wrong":"I am have a sister."},{"distract":"My mum can to play the guitar.","right":"My mum can play the guitar.","why":"Μετά το can: ρήμα χωρίς -s και χωρίς to.","wrong":"My mum can plays the guitar."},{"distract":"We likes to eat pizza.","right":"We like to eat pizza.","why":"Λέμε like to + ρήμα, και με το we δεν βάζουμε -s.","wrong":"We like eat pizza."}],"gaps":[{"answer":"is","greek":"Με λένε Νίκο.","options":["is","am","are"],"text":"My name ___ Nikos.","why":""},{"answer":"years","greek":"Είμαι εννέα χρονών.","options":["years","year","age"],"text":"I am nine ___ old.","why":""},{"answer":"got","greek":"Έχω μια μικρή αδελφή.","options":["got","get","gots"],"text":"I have ___ a little sister.","why":""},{"answer":"play","greek":"Η μαμά μου μπορεί να παίζει κιθάρα.","options":["play","plays","playing"],"text":"My mum can ___ the guitar.","why":""}],"grammar":{"items":[{"answer":"have","greek":"","options":["have","has","am"],"text":"I ___ got a dog.","why":"Με το I λέμε have got."},{"answer":"has","greek":"","options":["has","have","is"],"text":"My dad ___ got a car.","why":"Με το my dad (he) λέμε has got."},{"answer":"cook","greek":"","options":["cook","cooks","cooking"],"text":"My mum can ___ well.","why":"Μετά το can το ρήμα μένει όπως είναι."},{"answer":"like","greek":"","options":["like","likes","liking"],"text":"We ___ to eat pizza.","why":"Με το we το ρήμα δεν παίρνει -s."},{"answer":"run","greek":"","options":["run","runs","to run"],"text":"My sister can ___ fast.","why":"Μετά το can: ρήμα χωρίς -s και χωρίς to."}],"rule":"Με I, you, we, they λέμε have got: I have got a brother.\nΜε he, she, my mum λέμε has got: My mum has got a car.\nΜετά το can βάζουμε το ρήμα όπως είναι, χωρίς -s και χωρίς to: She can swim.\nΜετά το we, I, you, they το ρήμα δεν παίρνει -s: We like pizza.","title":"have got and can"},"phrases":[{"items":["Hello!","My name is ...","I am ... years old."],"name":"Ξεκινάω"},{"items":["I have got ...","In my family there are ...","My mum can ..."],"name":"Μιλάω για την οικογένειά μου"},{"items":["We like to ...","On Saturdays we ...","We ... together."],"name":"Λέω τι κάνουμε μαζί"},{"items":["I love my family!","This is my family.","We are happy."],"name":"Τελειώνω"}],"words":[{"en":"my name is","gr":"με λένε"},{"en":"years old","gr":"χρονών"},{"en":"have got","gr":"έχω"},{"en":"little sister","gr":"μικρή αδελφή"},{"en":"can play","gr":"μπορώ να παίζω"},{"en":"the guitar","gr":"η κιθάρα"},{"en":"like to eat","gr":"μου αρέσει να τρώω"},{"en":"pizza","gr":"πίτσα"},{"en":"together","gr":"μαζί"},{"en":"family","gr":"οικογένεια"}]},"topic":"Write about you and your family","words":"25–40"},{"book":"Links","closeWords":["in conclusion","to sum up","all in all","if teenagers","healthier","i believe","for these reasons","fitter"],"closings":[{"ok":true,"text":"In conclusion, I believe that teenagers can be healthier if they follow these ideas.","why":""},{"ok":false,"text":"Write to me soon and tell me what you think!","why":"Αυτό ταιριάζει σε email σε φίλο, όχι σε δοκίμιο."},{"ok":false,"text":"First of all, teenagers should eat well.","why":"Αυτό είναι αρχή ιδέας, όχι κλείσιμο."}],"desc":"Opinion (Recent research has shown that nowadays a large number of adolescents lead an unhealthy lifestyle. What do you think they should do to improve their health and fitness? In your essay, you should mention that teenagers could: a)follow a balanced diet, b)get enough sleep, c)exercise more, d)spend less time in front of a screen)","distractors":[{"greek":"να μην καπνίζουν","icon":"🚭","text":"not smoke"},{"greek":"να ξοδεύουν λιγότερα χρήματα σε ρούχα","icon":"💰","text":"spend less money on clothes"}],"guide":"","id":"t1795993251126","kind":"Opinion","level":"EB12","linkers":[{"answer":"and","greek":"Οι έφηβοι πρέπει να τρώνε φρούτα και λαχανικά κάθε μέρα.","options":["and","but","however"],"text":"Teenagers should eat fruit ___ vegetables every day."},{"answer":"because","greek":"Πολλοί έφηβοι νιώθουν κουρασμένοι επειδή δεν κοιμούνται αρκετά.","options":["because","so","but"],"text":"Many teenagers feel tired ___ they do not sleep enough."},{"answer":"However","greek":"Ο αθλητισμός είναι διασκεδαστικός. Ωστόσο, μας κρατάει και σε φόρμα.","options":["However","Because","While"],"text":"Sport is fun. ___, it keeps us fit."},{"answer":"As a result","greek":"Οι έφηβοι κοιμούνται οκτώ ώρες. Ως αποτέλεσμα, νιώθουν γεμάτοι ενέργεια.","options":["As a result","Because","For example"],"text":"Teenagers sleep eight hours. ___, they feel full of energy."}],"model":"Nowadays, many teenagers do not have a healthy lifestyle. In my opinion, they can change this with some simple steps.\n\nFirst of all, teenagers should follow a balanced diet. They should eat more fruit and vegetables and less fast food. This is important because healthy food gives them energy. As a result, they feel better at school. They should also get enough sleep. If they go to bed early, they will feel less tired the next day.\n\nMoreover, teenagers should exercise more. They could play football or go swimming three times a week. This is good because exercise keeps the body strong. As a result, they feel happier. Finally, many teenagers spend too much time in front of a screen. They should use their phones less and meet their friends instead.\n\nIn conclusion, I believe that teenagers can be healthier and fitter if they follow these ideas.","modelGreek":"Σήμερα, πολλοί έφηβοι δεν έχουν υγιεινό τρόπο ζωής. Κατά τη γνώμη μου, μπορούν να το αλλάξουν με μερικά απλά βήματα.\n\nΠρώτα απ' όλα, οι έφηβοι πρέπει να ακολουθούν μια ισορροπημένη διατροφή. Πρέπει να τρώνε περισσότερα φρούτα και λαχανικά και λιγότερο fast food. Αυτό είναι σημαντικό επειδή το υγιεινό φαγητό τους δίνει ενέργεια. Ως αποτέλεσμα, νιώθουν καλύτερα στο σχολείο. Πρέπει επίσης να κοιμούνται αρκετά. Αν πηγαίνουν νωρίς για ύπνο, θα νιώθουν λιγότερο κουρασμένοι την επόμενη μέρα.\n\nΕπιπλέον, οι έφηβοι πρέπει να γυμνάζονται περισσότερο. Θα μπορούσαν να παίζουν ποδόσφαιρο ή να κολυμπούν τρεις φορές την εβδομάδα. Αυτό είναι καλό επειδή η άσκηση κρατά το σώμα δυνατό. Ως αποτέλεσμα, νιώθουν πιο χαρούμενοι. Τέλος, πολλοί έφηβοι περνούν πολύ χρόνο μπροστά σε οθόνη. Πρέπει να χρησιμοποιούν λιγότερο το κινητό τους και να συναντούν τους φίλους τους.\n\nΣυμπερασματικά, πιστεύω ότι οι έφηβοι μπορούν να είναι πιο υγιείς και πιο σε φόρμα αν ακολουθήσουν αυτές τις ιδέες.","openWords":["nowadays","many teenagers","research shows","unhealthy","lifestyle","it is true that","in my opinion","health"],"openings":[{"ok":true,"text":"Nowadays, many teenagers do not have a healthy lifestyle.","why":""},{"ok":false,"text":"Dear Sir or Madam, I am writing to complain about teenagers.","why":"Είναι γράμμα, όχι δοκίμιο. Δεν ταιριάζει εδώ."},{"ok":false,"text":"In conclusion, teenagers must be healthy.","why":"Αυτό είναι κλείσιμο, όχι αρχή."}],"page":"","paragraphs":3,"points":[{"build":{"answer":["Teenagers","should","follow","a","balanced","diet","every","day"],"extra":["follows","to"],"full":"Teenagers should follow a balanced diet every day.","greek":"Οι έφηβοι πρέπει να ακολουθούν μια ισορροπημένη διατροφή κάθε μέρα."},"frames":[{"after":".","before":"First of all, teenagers should eat more","options":["fruit and vegetables","fish and salad","healthy food"]},{"after":", because it is bad for them.","before":"They should not eat too much","options":["fast food","sugar","junk food"]}],"greek":"να ακολουθούν μια ισορροπημένη διατροφή","icon":"🥗","keywords":["diet","balanced","healthy food","fruit","vegetables","eat","fast food","junk food","sweets","meals","breakfast","water","sugar"],"text":"follow a balanced diet"},{"build":{"answer":["They","should","go","to","bed","early","to","get","enough","sleep"],"extra":["goes","in"],"full":"They should go to bed early to get enough sleep.","greek":"Πρέπει να πηγαίνουν νωρίς για ύπνο για να κοιμούνται αρκετά."},"frames":[{"after":"every night.","before":"Teenagers need to sleep for","options":["eight hours","at least eight hours","nine hours"]},{"after":"the next day.","before":"If they go to bed early, they will feel","options":["more energetic","less tired","better"]}],"greek":"να κοιμούνται αρκετά","icon":"😴","keywords":["sleep","enough sleep","hours","bed","early","tired","night","rest","go to bed","wake up","energy","late"],"text":"get enough sleep"},{"build":{"answer":["It","is","a","good","idea","to","exercise","three","times","a","week"],"extra":["exercises","at"],"full":"It is a good idea to exercise three times a week.","greek":"Είναι καλή ιδέα να γυμνάζεσαι τρεις φορές την εβδομάδα."},"frames":[{"after":".","before":"Teenagers could do sport, for example","options":["football","swimming","basketball"]},{"after":".","before":"Exercise is good because it makes us","options":["strong and fit","happy","healthy"]}],"greek":"να γυμνάζονται περισσότερο","icon":"🏃","keywords":["exercise","sport","sports","gym","run","running","walk","walking","swim","football","play","active","fit","fitness","train"],"text":"exercise more"},{"build":{"answer":["Teenagers","should","spend","less","time","in","front","of","a","screen"],"extra":["spends","on"],"full":"Teenagers should spend less time in front of a screen.","greek":"Οι έφηβοι πρέπει να περνούν λιγότερο χρόνο μπροστά σε οθόνη."},"frames":[{"after":".","before":"Teenagers spend too much time on","options":["their phones","social media","video games"]},{"after":".","before":"Instead, they could","options":["meet their friends","read a book","go for a walk"]}],"greek":"να περνούν λιγότερο χρόνο μπροστά σε οθόνη","icon":"📱","keywords":["screen","screens","phone","mobile","computer","tablet","tv","television","video games","games","social media","internet","online","less time","hours"],"text":"spend less time in front of a screen"}],"prompt":"Your teacher asked you to write an essay. Recent research has shown that nowadays a large number of adolescents lead an unhealthy lifestyle. What do you think they should do to improve their health and fitness?\nTell your teacher that teenagers could:\n1) follow a balanced diet\n2) get enough sleep\n3) exercise more\n4) spend less time in front of a screen\nWrite 120–150 words.","promptGreek":"Ο δάσκαλός σου ζήτησε να γράψεις ένα δοκίμιο. Πρόσφατη έρευνα έδειξε ότι σήμερα πολλοί έφηβοι ζουν με ανθυγιεινό τρόπο. Τι πιστεύεις ότι πρέπει να κάνουν για να βελτιώσουν την υγεία και τη φυσική τους κατάσταση;\nΠες ότι οι έφηβοι θα μπορούσαν:\n1) να ακολουθούν μια ισορροπημένη διατροφή\n2) να κοιμούνται αρκετά\n3) να γυμνάζονται περισσότερο\n4) να περνούν λιγότερο χρόνο μπροστά σε οθόνη\nΓράψε 120–150 λέξεις.","ready":true,"stretch":[{"base":"Teenagers should eat well.","options":[{"ok":true,"text":"Teenagers should eat well because it gives them energy for school.","why":""},{"ok":false,"text":"Teenagers should eat well because gives them energy for school.","why":"Λείπει το υποκείμενο (it) μετά το because."},{"ok":false,"text":"Teenagers should to eat well because it gives them energy for school.","why":"Μετά το should δεν βάζουμε to."}]},{"base":"They should sleep more.","options":[{"ok":true,"text":"They should sleep more, so they feel better in the morning.","why":""},{"ok":false,"text":"They should sleep more, so they feels better in the morning.","why":"Με το they χρησιμοποιούμε feel, όχι feels."},{"ok":false,"text":"They should sleep more, so that they feel more better in the morning.","why":"Λάθος: more better. Λέμε μόνο better."}]},{"base":"Teenagers should exercise more. This is important because exercise keeps the body strong.","options":[{"ok":true,"text":"As a result, they feel happier and more active.","why":""},{"ok":false,"text":"As a result they feels happier and more active.","why":"Με το they χρησιμοποιούμε feel, όχι feels."},{"ok":false,"text":"Because of result, they feel happier and more active.","why":"Η σωστή έκφραση για το αποτέλεσμα (R) είναι As a result."}]}],"task":"1809","title":"How can teenagers be healthier and fitter?","toolkit":{"errors":[{"distract":"Teenagers should eating healthy food.","right":"Teenagers should eat healthy food.","why":"Μετά το should δεν βάζουμε to.","wrong":"Teenagers should to eat healthy food."},{"distract":"They eat too much sweet.","right":"They eat too many sweets.","why":"Τα sweets μετριούνται, άρα too many.","wrong":"They eat too much sweets."},{"distract":"It is more good to sleep early.","right":"It is better to sleep early.","why":"Το better είναι ήδη συγκριτικός βαθμός. Δεν βάζουμε more.","wrong":"It is more better to sleep early."},{"distract":"I am agreeing that exercise is important.","right":"I agree that exercise is important.","why":"Το agree είναι ρήμα. Δεν λέμε am agree.","wrong":"I am agree that exercise is important."}],"gaps":[{"answer":"diet","greek":"Οι έφηβοι πρέπει να ακολουθούν μια ισορροπημένη διατροφή.","options":["diet","sleep","screen"],"text":"Teenagers should follow a balanced ___.","why":""},{"answer":"sleep","greek":"Πηγαίνω νωρίς για ύπνο για να κοιμάμαι αρκετά.","options":["sleep","sport","food"],"text":"I go to bed early to get enough ___.","why":""},{"answer":"fit","greek":"Η άσκηση μας βοηθά να μένουμε σε φόρμα.","options":["fit","fat","fast"],"text":"Exercise helps us stay ___.","why":""},{"answer":"screen","greek":"Πολλοί έφηβοι περνούν πολύ χρόνο μπροστά σε οθόνη.","options":["screen","street","stomach"],"text":"Many teenagers spend too much time in front of a ___.","why":""}],"grammar":{"items":[{"answer":"drink","greek":"","options":["drink","drinks","to drink"],"text":"Teenagers should ___ more water.","why":"Μετά το should: απλό ρήμα."},{"answer":"go","greek":"","options":["go","goes","to go"],"text":"She should ___ to bed early.","why":"Το should δεν παίρνει -s ούτε to."},{"answer":"much","greek":"","options":["much","many","few"],"text":"They eat too ___ sugar.","why":"Το sugar δεν μετριέται: too much."},{"answer":"many","greek":"","options":["many","much","more"],"text":"Some teenagers eat too ___ sweets.","why":"Τα sweets μετριούνται: too many."},{"answer":"should","greek":"","options":["should","should to","shoulds"],"text":"He ___ play sport every week.","why":"Σωστός τύπος: should + ρήμα."}],"rule":"Μετά το should βάζουμε το απλό ρήμα, χωρίς to και χωρίς -s: Teenagers should sleep more.\nΜε το he/she/it το should δεν αλλάζει: She should eat well.\nΜε ποσότητα που δεν μετράμε λέμε too much: too much sugar.\nΜε πράγματα που μετράμε λέμε too many: too many sweets.","title":"should + verb; too much / too many"},"phrases":[{"items":["Nowadays, many teenagers...","Research shows that..."],"name":"Ξεκινάω"},{"items":["In my opinion,...","I believe that..."],"name":"Γνώμη"},{"items":["First of all,...","Moreover,..."],"name":"Προσθέτω"},{"items":["This is important because... (Explanation)","As a result,... (Result)"],"name":"Αναπτύσσω ιδέα (T-I-E-R)"}],"words":[{"en":"healthy lifestyle","gr":"υγιεινός τρόπος ζωής"},{"en":"balanced diet","gr":"ισορροπημένη διατροφή"},{"en":"fast food","gr":"γρήγορο φαγητό"},{"en":"get enough sleep","gr":"κοιμάμαι αρκετά"},{"en":"go to bed early","gr":"πηγαίνω νωρίς για ύπνο"},{"en":"exercise","gr":"γυμνάζομαι"},{"en":"stay fit","gr":"μένω σε φόρμα"},{"en":"in front of a screen","gr":"μπροστά σε οθόνη"},{"en":"feel tired","gr":"νιώθω κουρασμένος"},{"en":"spend time","gr":"περνάω χρόνο"}]},"topic":"Recent research has shown that nowadays a large number of adolescents lead an unhealthy lifestyle. What do you think they should do to improve their health and fitness? In your essay, you should mention that teenagers could: a)follow a balanced diet, b)get enough sleep, c)exercise more, d)spend less time in front of a screen","words":"120–150"}];
 const IS_STU = LIBRARY.length > 0;
 let PREVIEW = false;   // teacher's "Student view"
 // the practice versions students get: the built-in list on the student page, the linked versions in the preview
 const SET_MARK = "{}/*SET" + "TINGS*/";
 const SETTINGS = {"pass":12,"wbApi":"https://script.google.com/macros/s/AKfycbzcJqzhkJSf_qmzOd_Sgh2QtQbLVWiG8U_QxYSmg-wGV3sJQ_OOVAWR4IJtgDzu-bWR/exec","school":[{"level":"EJAB","no":"112","type":"Me and my pet","unit":"Portfolio 1"},{"level":"EJAB","no":"118","type":"My colour","unit":"Portfolio 2"},{"level":"EJAB","no":"129","type":"P3","unit":"Portfolio 3"},{"level":"EJAB","no":"134","type":"P4","unit":"Portfolio 4"},{"level":"EJAB","no":"143","type":"P5","unit":"Portfolio 5"},{"level":"EJAB","no":"148","type":"P6","unit":"Portfolio 6"},{"level":"EJAB","no":"159","type":"My hero","unit":"Portfolio 7"},{"level":"EJAB","no":"164","type":"I can","unit":"Portfolio 8"},{"level":"EJAB","no":"173","type":"I'm wearing","unit":"Portfolio 9"},{"level":"EJAB","no":"178","type":"On the farm","unit":"Portfolio 10"},{"level":"EJAB","no":"187","type":"My meal","unit":"Portfolio 11"},{"level":"EJAB","no":"191","type":"P12","unit":"Portfolio 12"},{"level":"EA","no":"311","type":"Me and my family","unit":"Lesson 5"},{"level":"EA","no":"324","type":"My hobbies","unit":"Lesson 10"},{"level":"EA","no":"336","type":"My home","unit":"Lesson 15"},{"level":"EA","no":"347","type":"The new playground","unit":"Lesson 19"},{"level":"EA","no":"348","type":"My school","unit":"Lesson 20"},{"level":"EA","no":"359","type":"My favourite food","unit":"Lesson 25"},{"level":"EA","no":"368","type":"A story","unit":"Lesson 30"},{"level":"EA","no":"373","type":"My best friend","unit":"Writing Booklet 1"},{"level":"EA","no":"374","type":"Sports at my school","unit":"Writing Booklet 2"},{"level":"EA","no":"375","type":"My dream house","unit":"Writing Booklet 3"},{"level":"EA","no":"376","type":"My favourite day at school","unit":"Writing Booklet 4"},{"level":"EA","no":"377","type":"A chocolate cookie recipe","unit":"Writing Booklet 5"},{"level":"EB","no":"510","type":"Email/A town","unit":"Lesson 5"},{"level":"EB","no":"522","type":"Nick learns a lesson","unit":"Lesson 9"},{"level":"EB","no":"523","type":"A wild animal","unit":"Lesson 10"},{"level":"EB","no":"534","type":"Email/Advice","unit":"Lesson 15"},{"level":"EB","no":"545","type":"Norway","unit":"Lesson 18"},{"level":"EB","no":"546","type":"Inviting on a day trip","unit":"Lesson 20"},{"level":"EB","no":"556","type":"My dream job","unit":"Lesson 25"},{"level":"EB","no":"574","type":"A place in town","unit":"Project 1"},{"level":"EB","no":"575","type":"The environment","unit":"Project 2"},{"level":"EB","no":"576","type":"Be happy","unit":"Project 3"},{"level":"EB","no":"577","type":"A review of a place","unit":"Project 4"},{"level":"EB","no":"578","type":"One's job","unit":"Project 5"},{"level":"EA1","no":"708","type":"Article: A person I know","unit":"Lesson 1a"},{"level":"EA1","no":"709","type":"Blog: My blog","unit":"Lesson 1e"},{"level":"EA1","no":"720","type":"A Fact File:Chameleon/Sea creature","unit":"Lesson 2d"},{"level":"EA1","no":"721","type":"Article: My City","unit":"Lesson 2e"},{"level":"EA1","no":"732","type":"Blog: Learning the English Language","unit":"Lesson 3b"},{"level":"EA1","no":"733","type":"Letter: Giving News","unit":"Lesson 3e"},{"level":"EA1","no":"744","type":"Blog: A story","unit":"Lesson 4a"},{"level":"EA1","no":"745","type":"Story: An adventure","unit":"Lesson 4e"},{"level":"EA1","no":"756","type":"Essay: Advantages & Disadvantages","unit":"Lesson 5e"},{"level":"EA1","no":"768","type":"Post: Asking for/Giving advice","unit":"Lesson 6b"},{"level":"EA1","no":"769","type":"Email: Apologising","unit":"Lesson 6e"},{"level":"EA2","no":"1106","type":"Email (news/requests)","unit":"M1/M3"},{"level":"EA2","no":"1116","type":"A story","unit":"M2"},{"level":"EA2","no":"1126","type":"Email (news/requests)","unit":"M3"},{"level":"EA2","no":"1136","type":"Describe a place","unit":"M4"},{"level":"EA2","no":"1146","type":"Email (advice)","unit":"M5"},{"level":"EA2","no":"1156","type":"Email (suggestions)","unit":"M6"},{"level":"EA2","no":"1166","type":"Essay (for and against)","unit":"M7"},{"level":"EA2","no":"1175","type":"Describe a device","unit":"M8"},{"level":"EA2","no":"1184","type":"Essay (opinion)","unit":"M9/M11"},{"level":"EA2","no":"1374","type":"Writing","unit":"EXAM"},{"level":"EB1","no":"1501","type":"News about me","unit":""},{"level":"EB1","no":"1502","type":"Suggestions/Advice","unit":""},{"level":"EB1","no":"1503","type":"Course application","unit":""},{"level":"EB1","no":"1504","type":"Job application","unit":""},{"level":"EB1","no":"1505","type":"Giving/Asking for info","unit":""},{"level":"EB1","no":"1506","type":"Complaint","unit":""},{"level":"EB1","no":"1507","type":"Apologize/Thank/Accept/Refuse/Invite","unit":""},{"level":"EB1","no":"1508","type":"Article/To the Editor","unit":""},{"level":"EB1","no":"1509","type":"Opinion","unit":""},{"level":"EB1","no":"1510","type":"For and Against","unit":""},{"level":"EB1","no":"1511","type":"Solutions to problems","unit":""},{"level":"EB1","no":"1512","type":"Proposal/Suggestions","unit":""},{"level":"EB1","no":"1513","type":"Event Description","unit":""},{"level":"EB1","no":"1514","type":"Person Description","unit":""},{"level":"EB1","no":"1515","type":"Place Description","unit":""},{"level":"EB1","no":"1516","type":"Transactional letter","unit":""},{"level":"EB1","no":"1517","type":"Review","unit":""},{"level":"EB1","no":"1518","type":"Report","unit":""},{"level":"EB1","no":"1519","type":"Story","unit":""},{"level":"EB12","no":"1801","type":"News about me","unit":"I1"},{"level":"EB12","no":"1802","type":"Suggestions/Advice","unit":"L1"},{"level":"EB12","no":"1803","type":"Course application","unit":"IE3B"},{"level":"EB12","no":"1804","type":"Job application","unit":"IE3A"},{"level":"EB12","no":"1805","type":"Giving/Asking for info","unit":""},{"level":"EB12","no":"1806","type":"Complaint","unit":"IE4A\\IE4B"},{"level":"EB12","no":"1807","type":"Apologize/Thank/Accept/Refuse/Invite","unit":""},{"level":"EB12","no":"1808","type":"Article/To the Editor","unit":"I6"},{"level":"EB12","no":"1809","type":"Opinion","unit":"L6\\I8\\I9\\I10\\I11\\I12"},{"level":"EB12","no":"1810","type":"For and Against","unit":"L4\\I5"},{"level":"EB12","no":"1811","type":"Solutions to problems","unit":""},{"level":"EB12","no":"1812","type":"Proposal/Suggestions","unit":"L3\\I7"},{"level":"EB12","no":"1813","type":"Event Description","unit":"I3"},{"level":"EB12","no":"1814","type":"Person Description","unit":"I2"},{"level":"EB12","no":"1815","type":"Place Description","unit":"I4"},{"level":"EB12","no":"1816","type":"Transactional letter","unit":""},{"level":"EB12","no":"1817","type":"Review","unit":"L5"},{"level":"EB12","no":"1818","type":"Report","unit":""},{"level":"EB12","no":"1819","type":"Story","unit":"L2\\IE1\\IE2"},{"level":"EB12","no":"1820","type":"Summary of a Text","unit":""},{"level":"EB2","no":"2101","type":"News about me","unit":""},{"level":"EB2","no":"2102","type":"Suggestions/Advice","unit":""},{"level":"EB2","no":"2103","type":"Course application","unit":""},{"level":"EB2","no":"2104","type":"Job application","unit":""},{"level":"EB2","no":"2105","type":"Giving/Asking for info","unit":""},{"level":"EB2","no":"2106","type":"Complaint","unit":""},{"level":"EB2","no":"2107","type":"Apologize/Thank/Accept/Refuse/Invite","unit":""},{"level":"EB2","no":"2108","type":"Article/To the Editor","unit":""},{"level":"EB2","no":"2109","type":"Opinion","unit":""},{"level":"EB2","no":"2110","type":"For and Against","unit":""},{"level":"EB2","no":"2111","type":"Solutions to problems","unit":""},{"level":"EB2","no":"2112","type":"Proposal/Suggestions","unit":""},{"level":"EB2","no":"2113","type":"Event Description","unit":""},{"level":"EB2","no":"2114","type":"Person Description","unit":""},{"level":"EB2","no":"2115","type":"Place Description","unit":""},{"level":"EB2","no":"2116","type":"Transactional letter","unit":""},{"level":"EB2","no":"2117","type":"Review","unit":""},{"level":"EB2","no":"2118","type":"Report","unit":""},{"level":"EB2","no":"2119","type":"Story","unit":""},{"level":"EC12","no":"2501","type":"News about me","unit":""},{"level":"EC12","no":"2502","type":"Suggestions/Advice","unit":""},{"level":"EC12","no":"2503","type":"Course application","unit":""},{"level":"EC12","no":"2504","type":"Job application","unit":""},{"level":"EC12","no":"2505","type":"Giving/Asking for info","unit":""},{"level":"EC12","no":"2506","type":"Complaint","unit":""},{"level":"EC12","no":"2507","type":"Apologize/Thank/Accept/Refuse/Invite","unit":""},{"level":"EC12","no":"2508","type":"Article/To the Editor","unit":""},{"level":"EC12","no":"2509","type":"Opinion","unit":""},{"level":"EC12","no":"2510","type":"For and Against","unit":""},{"level":"EC12","no":"2511","type":"Solutions to problems","unit":""},{"level":"EC12","no":"2512","type":"Proposal/Suggestions","unit":""},{"level":"EC12","no":"2513","type":"Event Description","unit":""},{"level":"EC12","no":"2514","type":"Person Description","unit":""},{"level":"EC12","no":"2515","type":"Place Description","unit":""},{"level":"EC12","no":"2516","type":"Transactional letter","unit":""},{"level":"EC12","no":"2517","type":"Review","unit":""},{"level":"EC12","no":"2518","type":"Report","unit":""},{"level":"EC12","no":"2519","type":"Story","unit":""},{"level":"EC12","no":"2520","type":"Summary of a Text","unit":""},{"level":"DA","no":"3038","type":"P3","unit":"Portfolio/WP3:"},{"level":"DA","no":"3039","type":"P4","unit":"Portfolio/WP4:"},{"level":"DA","no":"3040","type":"P5","unit":"Portfolio/WP5:"},{"level":"DA","no":"3041","type":"P6","unit":"Portfolio/WP6:"},{"level":"DA","no":"3042","type":"P7","unit":"Portfolio/WP7:"},{"level":"DA","no":"3043","type":"P8","unit":"Portfolio/WP8:"},{"level":"DA","no":"3044","type":"P9","unit":"Portfolio/WP9:"},{"level":"DA","no":"3045","type":"P10","unit":"Portfolio/WP10:"},{"level":"DA","no":"3046","type":"Hallo Denis","unit":"Portfolio/WL8:"},{"level":"DB","no":"3241","type":"P1","unit":"Portfolio/WP1:"},{"level":"DB","no":"3242","type":"P2","unit":"Portfolio/WP2:"},{"level":"DB","no":"3243","type":"P3","unit":"Portfolio/WP3:"},{"level":"DB","no":"3244","type":"P4","unit":"Portfolio/WP4:"},{"level":"DB","no":"3245","type":"P5","unit":"Portfolio/WP5:"},{"level":"DB","no":"3246","type":"P6","unit":"Portfolio/WP6:"},{"level":"DB","no":"3247","type":"P7","unit":"Portfolio/WP7:"},{"level":"DB","no":"3248","type":"P8","unit":"Portfolio/WP8:"},{"level":"DB","no":"3249","type":"Meine Wohnung","unit":"Schreiben/WL1:"},{"level":"DB","no":"3250","type":"Bauchschmerzen","unit":"Schreiben/WL2:"},{"level":"DB","no":"3251","type":"Eine Person","unit":"Schreiben/WL3:"},{"level":"DB","no":"3252","type":"Ein Montag","unit":"Schreiben/WL6:"},{"level":"DA1","no":"3447","type":"E-Mail - Ferienjobs","unit":"Schreiben/WM11:"},{"level":"DA1","no":"3448","type":"SMS - 2 Nachrichten","unit":"Schreiben/WM21:"},{"level":"DA1","no":"3449","type":"E-Mail - Ferien","unit":"Schreiben/WA22:"},{"level":"DA1","no":"3450","type":"E-Mail - Meine Wohnung","unit":"Schreiben/WM31:"},{"level":"DA1","no":"3451","type":"Meine Lieblingsjahreszeit","unit":"Schreiben/WM41:"},{"level":"DA1","no":"3452","type":"E-Mail - In die Berge","unit":"Schreiben/WM42:"},{"level":"DA1","no":"3453","type":"E-Mail-Karaoke Party","unit":"Schreiben/WM51:"},{"level":"DA1","no":"3454","type":"Ein Fest","unit":"Schreiben/WA61:"},{"level":"DA1","no":"3455","type":"Eine Person","unit":"Schreiben/WA62:"},{"level":"DA1","no":"3456","type":"E-Mail-Eine Schulband","unit":"Schreiben/WM71:"},{"level":"DA1","no":"3457","type":"E-Mail-Der Schüleraustausch","unit":"Schreiben/WM81:"},{"level":"DA1","no":"3458","type":"Schreiben","unit":"A2"},{"level":"DA2","no":"3608","type":"Meine beste Reise","unit":"MLektion 1-Seite 9"},{"level":"DA2","no":"3609","type":"Der Wetterbericht","unit":"MLektion 1-Seite 19"},{"level":"DA2","no":"3610","type":"Die Schweiz","unit":"ALektion 1-Seite 5"},{"level":"DA2","no":"3621","type":"Auf dem Land oder in der Stadt","unit":"MLektion 2-Seite 23"},{"level":"DA2","no":"3622","type":"Die beste Wohnungsanzeige für Sophia","unit":"MLektion 2-Seite 27"},{"level":"DA2","no":"3623","type":"Eine Wohnung fürs Austauschjahr","unit":"MLektion2-Seite 31"},{"level":"DA2","no":"3634","type":"Freizeit","unit":"MLektion 3-Seite 35"},{"level":"DA2","no":"3635","type":"Jugendzentren","unit":"MLektion 3-Seite 37"},{"level":"DA2","no":"3636","type":"M41","unit":"MLektion 3-Seite 41"},{"level":"DA2","no":"3647","type":"Blog: Wie wichtig ist Freundschaft?","unit":"MLektion 4-Seite 49"},{"level":"DA2","no":"3648","type":"Blog: Wie haben Sie letzte Weihnachten & Silvester verbracht?","unit":"MLektion 4-Seite 53"},{"level":"DA2","no":"3649","type":"Mein bester Freund","unit":"MLektion 4-Seite 55"},{"level":"DA2","no":"3662","type":"Was sollen sie tun?","unit":"MLektion 5-Seite 60"},{"level":"DA2","no":"3663","type":"Was dürfen Sie (nicht)?","unit":"MLektion 5-Seite 65"},{"level":"DA2","no":"3664","type":"Writing","unit":""},{"level":"DA2","no":"3676","type":"Mahlzeiten","unit":"MLektion 6-Seite 73"},{"level":"DA2","no":"3677","type":"Ein Rezept","unit":"MLektion 6-Seite 75"},{"level":"DA2","no":"3678","type":"Writing","unit":""},{"level":"DA2","no":"3686","type":"Writing","unit":""},{"level":"DA2","no":"3687","type":"Schreiben","unit":"LAAS"},{"level":"DB1","no":"3806","type":"Zuhause","unit":"Schreiben/WN11:"},{"level":"DB1","no":"3807","type":"Schulkammerad","unit":"Schreiben/WN12:"},{"level":"DB1","no":"3818","type":"Schulschwierigkeiten","unit":"Schreiben/WN23:"},{"level":"DB1","no":"3827","type":"Alltag","unit":"Schreiben/WN31:"},{"level":"DB1","no":"3837","type":"Umzug","unit":"Schreiben/WN41:"},{"level":"DB1","no":"3847","type":"Besuch bei uns","unit":"Schreiben/WN51:"},{"level":"DB1","no":"3857","type":"Fahrradrallye","unit":"Schreiben/WN61:"},{"level":"DB1","no":"3858","type":"Hotelreservierung","unit":"Schreiben/WN62:"},{"level":"DB1","no":"3883","type":"Omas Krankheit","unit":"Schreiben/WN81:"},{"level":"DB1","no":"3895","type":"Freundschaft","unit":"Schreiben/WN91:"},{"level":"DB1","no":"3896","type":"Schueleraustausch","unit":"Schreiben/WN92:"},{"level":"DB1","no":"3908","type":"Fernsehen","unit":"Schreiben/WN101:"},{"level":"DB1","no":"3909","type":"Handys","unit":"Schreiben/WN102:"}]};
-let settings = Object.assign({pass:12, stuUrl:"https://skool-stavros.github.io/writing-builder/", desc:{}, num:{}, school:[], wbApi:"", registerId:"", gradebookId:"", tasksSheet:"", sheetId:""}, (() => { try { return JSON.parse(localStorage.getItem("skool-wb-settings")) || {}; } catch(e){ return {}; } })(), IS_STU ? SETTINGS : {});
-const fixIds = () => { if(settings.sheetId === "") settings.sheetId = ""; };   // writing marks have their own file now
+let settings = Object.assign({pass:12, stuUrl:"https://skool-stavros.github.io/writing-practice/", desc:{}, num:{}, school:[], wbApi:"", registerId:"", gradebookId:"", tasksSheet:"", sheetId:""}, (() => { try { return JSON.parse(localStorage.getItem("skool-wb-settings")) || {}; } catch(e){ return {}; } })(), IS_STU ? SETTINGS : {});
+const fixIds = () => { if(settings.stuUrl === "https://skool-stavros.github.io/writing-builder/") settings.stuUrl = "https://skool-stavros.github.io/writing-practice/"; if(settings.sheetId === "") settings.sheetId = ""; };   // writing marks have their own file now
 fixIds();
 const passMark = () => +settings.pass || 12;
 const descOf = t => (t && ((settings.desc || {})[t.id] || t.desc || t.title)) || "";
@@ -631,7 +670,7 @@ const validTask = t => t && t.id && Array.isArray(t.points) && t.points.length &
 let tasks = (() => { try { return (JSON.parse(localStorage.getItem(STORE)) || []).filter(validTask); } catch(e){ return []; } })();
 const saveLocal = () => { try { localStorage.setItem(STORE, JSON.stringify(tasks)); } catch(e){} };
 const allTasks = () => IS_STU ? LIBRARY : [EXAMPLE, EXAMPLE_ESSAY, ...tasks];
-const LIB = () => PREVIEW ? allTasks().filter(t => schoolOf(t.task)) : LIBRARY;
+const LIB = () => PREVIEW ? allTasks().filter(t => schoolOf(t.task) && t.ready !== false) : LIBRARY;
 let cloud = null;
 async function cloudInit(){
   if(IS_STU || !(window.claude && window.claude.use)) return;
@@ -704,11 +743,11 @@ function sfx(good){
 
 /* ---------- views ---------- */
 function show(view){
-  ["teacher", "library", "play"].forEach(v => { if($(v)) $(v).hidden = v !== view; });
+  ["teacher", "editor", "library", "play"].forEach(v => { if($(v)) $(v).hidden = v !== view; });
   $("exitBtn").hidden = view !== "play";
   window.scrollTo(0, 0);
 }
-function home(){ (IS_STU || PREVIEW) ? showLibrary() : (renderTasks(), show("teacher")); }
+function home(){ if(P_FROM_EDITOR && ED_T){ P_FROM_EDITOR = false; show("editor"); return; } (IS_STU || PREVIEW) ? showLibrary() : (renderTasks(), show("teacher")); }
 $("exitBtn").onclick = home;
 
 /* ---------- teacher ---------- */
@@ -755,7 +794,9 @@ function showSettings(){
   if($("wbApi")) $("wbApi").value = settings.wbApi || "";
   if($("registerId")) $("registerId").value = settings.registerId || "";
   if($("gradebookId")) $("gradebookId").value = settings.gradebookId || "";
+  if($("guideAll")) $("guideAll").value = settings.guideAll || "";
 }
+$("guideAll")?.addEventListener("change", () => { settings.guideAll = $("guideAll").value.trim(); saveSettings(); });
 $("registerId")?.addEventListener("change", () => { settings.registerId = $("registerId").value.trim(); saveSettings(); });
 $("gradebookId")?.addEventListener("change", () => { settings.gradebookId = $("gradebookId").value.trim(); saveSettings(); });
 $("wbApi")?.addEventListener("change", () => { settings.wbApi = $("wbApi").value.trim(); saveSettings(); });
@@ -769,7 +810,7 @@ function renderTasks(){
   const sch = SCHOOL.filter(x => x.level === lv).sort((a, b) => byNo(a.no, b.no));
   const row = t => `<div class="ver" data-row="${esc(t.id)}">
       <input class="dsc" data-desc="${esc(t.id)}" value="${esc(descOf(t))}" aria-label="Name students see">
-      <span class="acts"><button class="play" data-play="${esc(t.id)}" type="button">▶ Try</button>${t.task ? `<button data-link="${esc(t.id)}" type="button" aria-label="Copy student link">🔗</button>` : ""}${t.example ? "" : `<button data-del="${esc(t.id)}" type="button" aria-label="Delete">🗑</button>`}</span>
+      <span class="acts">${t.ready === false ? `<span class="draft">Draft</span>` : ""}<button data-edit="${esc(t.id)}" type="button">✏️ Edit</button><button class="play" data-play="${esc(t.id)}" type="button">▶ Try</button>${t.task ? `<button data-link="${esc(t.id)}" type="button" aria-label="Copy student link">🔗</button>` : ""}${t.example ? "" : `<button data-del="${esc(t.id)}" type="button" aria-label="Delete">🗑</button>`}</span>
       <small>${esc(t.kind || "")}${t.book || t.page ? " · " + esc(t.book) + " " + esc(t.page) : ""}${t.example ? " · built-in example" : ""}${res[t.id] ? " · tried here: " + esc(res[t.id].best) + "/20" : ""}</small>
       ${schoolOf(t.task) ? "" : `<select data-linkno="${esc(t.id)}" aria-label="Link to a task number"><option value="">Link to task no.…</option>${SCHOOL.filter(x => x.level === t.level).sort((a, b) => byNo(a.no, b.no)).map(x => `<option value="${esc(x.no)}">${esc(x.no)} · ${esc(x.type)}</option>`).join("")}</select>`}
     </div>`;
@@ -783,6 +824,7 @@ function renderTasks(){
   $("schoolList").innerHTML = html;
   const box = $("schoolList"), find = id => all.find(t => t.id === id);
   box.querySelectorAll("[data-play]").forEach(b => b.onclick = () => play(find(b.dataset.play)));
+  box.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openEditor(find(b.dataset.edit)));
   box.querySelectorAll("[data-desc]").forEach(i => i.addEventListener("change", () => { settings.desc = settings.desc || {}; settings.desc[i.dataset.desc] = i.value.trim(); saveSettings(); }));
   box.querySelectorAll("[data-linkno]").forEach(sel => sel.addEventListener("change", () => {
     const t = find(sel.dataset.linkno), v = sel.value; if(!v) return;
@@ -818,7 +860,7 @@ $("tFind")?.addEventListener("keydown", e => { if(e.key === "Enter") findTeacher
 $("marksLvl")?.addEventListener("change", drawMarks);
 const setStatus = (msg, bad, spin) => { const s = $("status"); s.innerHTML = (spin ? '<span class="spin"></span>' : "") + esc(msg); s.classList.toggle("bad", !!bad); };
 
-function buildPrompt(level, topic, kind, words, src){
+function buildPrompt(level, topic, kind, words, src, guide){
   const {lang, desc} = levelInfo(level);
   const lv = level.slice(1);
   const links = LINKERS[langOf(level)](lv);
@@ -827,7 +869,7 @@ function buildPrompt(level, topic, kind, words, src){
 Language of the text: ${lang}. Class level: ${level}: ${desc}.
 Topic: ${topic || "as in the task below"}
 Text type: ${kind}. Length: ${words} words.
-${src ? `
+${settings.guideAll ? "\nThe teacher's guidelines for every task (follow them):\n" + settings.guideAll + "\n" : ""}${guide ? "\nThe teacher's guidelines for this task: what students are expected to do (follow them exactly; shape the points, toolkit, frames, linking words and model answer around them):\n" + guide + "\n" : ""}${src ? `
 The teacher gives this writing task from the coursebook. Use it EXACTLY as "prompt" (same words, keep the line breaks):
 """
 ${src}
@@ -922,21 +964,23 @@ $("newForm")?.addEventListener("submit", async e => {
   e.preventDefault();
   if(creating) return;
   const level = $("lvl").value, topic = $("topic").value.trim(), sx = schoolOf($("schoolTask").value);
-  const kind = $("kind").value || (sx ? sx.type : "email to a friend"), words = $("words").value.trim() || WORDS[level.slice(1)], src = $("srcText").value.trim();
+  const kind = $("kind").value || (sx ? sx.type : "email to a friend"), words = $("words").value.trim() || WORDS[level.slice(1)], src = $("srcText").value.trim(), guide = $("guide").value.trim();
   if(!topic && !src){ setStatus("Write the topic of this version, or paste the task from the book.", true); $("topic").focus(); return; }
   const sample = window.claude && window.claude.use ? await claude.use("sample") : null;
   if(!sample){ setStatus("Creating tasks works when this page is open in Claude.", true); return; }
   creating = true; $("create").disabled = true;
   setStatus("Claude is writing the task… (about a minute)", false, true);
   try {
-    const raw = await sample.json(buildPrompt(level, topic || (sx ? sx.type : ""), kind, words, src), {modelTier:"default"});
+    const raw = await sample.json(buildPrompt(level, topic || (sx ? sx.type : ""), kind, words, src, guide), {modelTier:"default"});
     const t = Object.assign(cleanTask(raw), {id:"t" + Date.now(), task:sx ? sx.no : "", level, topic, kind, words, book:$("book").value.trim(), page:$("page").value.trim()});
     if(src) t.prompt = src;
     if(!t.title) t.title = topic || "Writing task";
     if(sx) t.desc = sx.type + (topic ? " (" + topic + ")" : "");
+    t.guide = guide; t.ready = false;   // a draft until the teacher checks it
     storeTask(t); $("tLvl").value = level; renderTasks();
-    setStatus("✅ " + fullName(t) + " is ready. Press ▶ Try to check it.");
-    $("topic").value = ""; $("srcText").value = ""; updPreview();
+    setStatus("✅ " + fullName(t) + " is saved as a draft. Check it and change anything you like, then tick “Ready”.");
+    $("topic").value = ""; $("srcText").value = ""; $("guide").value = ""; updPreview();
+    openEditor(t);
   } catch(err){
     const code = err && err.code;
     setStatus(code === "not_granted" ? "Claude wasn’t allowed, so nothing was created." : code === "rate_limited" ? "Too many requests. Wait a minute and try again." : "Something went wrong. Try again.", true);
@@ -949,7 +993,7 @@ $("newForm")?.addEventListener("submit", async e => {
   setTimeout(() => msg.classList.remove("flash"), 6000);
   if(!SOURCE.includes(MARK)){ msg.textContent = "Couldn’t build the student page."; return; }
   if(!SOURCE.includes(SET_MARK)){ msg.textContent = "Couldn’t build the student page."; return; }
-  const lib = allTasks().filter(t => schoolOf(t.task)).map(t => { const c = JSON.parse(JSON.stringify(t)); delete c.example; c.desc = descOf(t); return c; });
+  const lib = allTasks().filter(t => schoolOf(t.task) && t.ready !== false).map(t => { const c = JSON.parse(JSON.stringify(t)); delete c.example; c.desc = descOf(t); return c; });
   if(!lib.length){ msg.textContent = "⚠️ Nothing to save yet: the student page shows only practice versions linked to a school task number. Press ↻ Load from task list, then “+ Version” on a task (e.g. 1809) and create one."; return; }
   let src = SOURCE;
   [settings.sheetId, settings.tasksSheet, settings.registerId, settings.gradebookId, "", "", "", "", ""]
@@ -960,9 +1004,140 @@ $("newForm")?.addEventListener("submit", async e => {
   if(!dl){ msg.textContent = "Saving works when this page is open in Claude."; return; }
   try {
     await dl.save({filename:"index.html", data:html});
-    msg.textContent = "Saved index.html: " + SCHOOL.length + " school writing tasks, " + lib.length + " practice versions. Upload it to your writing-builder repo on GitHub (replace the old one). Links: …/?class=EB12 opens a level, …/?t=1809 opens a task.";
+    msg.textContent = "Saved index.html: " + SCHOOL.length + " school writing tasks, " + lib.length + " practice versions (drafts are left out). Upload it to your GitHub repository (Add file › Upload files) to replace the old one.";
   } catch(e){ msg.textContent = e && e.code === "declined" ? "Not saved." : "Couldn’t save the file."; }
 };
+
+/* ---------- task editor: see and change everything Claude made, before students get it ---------- */
+const getP = (o, p) => p.split(".").reduce((a, k) => a == null ? a : a[k], o);
+const setP = (o, p, v) => { const ks = p.split("."); let a = o; ks.slice(0, -1).forEach(k => { if(a[k] == null || typeof a[k] !== "object") a[k] = {}; a = a[k]; }); a[ks[ks.length - 1]] = v; };
+const fmtF = (ty, v) => {
+  if(ty === "csv") return (v || []).join(", ");
+  if(ty === "tiles") return (v || []).join(" ");
+  if(ty === "lines") return (v || []).join("\n");
+  if(ty === "opts") return (v || []).map(o => (o.ok ? "✓ " : "✗ ") + o.text + (o.why ? " | " + o.why : "")).join("\n");
+  if(ty === "frames") return (v || []).map(f => f.before + " … " + f.after + " | " + (f.options || []).join("; ")).join("\n");
+  return v == null ? "" : String(v);
+};
+const parseF = (ty, s) => {
+  const L = () => s.split("\n").map(x => x.trim()).filter(Boolean);
+  if(ty === "csv") return s.split(",").map(x => x.trim()).filter(Boolean);
+  if(ty === "tiles") return s.split(/\s+/).filter(Boolean);
+  if(ty === "lines") return L();
+  if(ty === "num") return parseInt(s, 10) || 1;
+  if(ty === "opts") return L().map(l => { const ok = /^[✓✔*+]/.test(l), body = l.replace(/^[✓✔✗✘*+\-xX]\s*/, ""), parts = body.split(" | "); return {text:parts[0].trim(), ok, why:(parts[1] || "").trim()}; });
+  if(ty === "frames") return L().map(l => { const [left, opts] = l.split(" | "); const bits = (left || "").split(/…|\.\.\./); return {before:(bits[0] || "").trim(), after:(bits[1] || ".").trim() || ".", options:(opts || "").split(";").map(x => x.trim()).filter(Boolean)}; });
+  return s;
+};
+const ED = [
+  {h:"Basics", f:[["desc", "Name students see"], ["title", "Title"], ["kind", "Text type"], ["words", "Words"], ["paragraphs", "Paragraphs", "num"],
+    ["prompt", "The task (students read this)", "area"], ["promptGreek", "The task in Greek", "area"],
+    ["guide", "Your guidelines for this task (Claude also follows them when it gives feedback on the student’s text)", "area"]]},
+  {h:"🧰 Toolkit · words", list:"toolkit.words", item:[["en", "English"], ["gr", "Greek"]]},
+  {h:"🧰 Toolkit · fill the gap", list:"toolkit.gaps", item:[["text", "Sentence with ___"], ["options", "Options (comma)", "csv"], ["answer", "Correct option"], ["greek", "Greek"]]},
+  {h:"🧰 Toolkit · grammar rule", f:[["toolkit.grammar.title", "Grammar point"], ["toolkit.grammar.rule", "Rule (Greek, one point per line)", "area"]]},
+  {h:"🧰 Toolkit · grammar questions", list:"toolkit.grammar.items", item:[["text", "Sentence with ___"], ["options", "Options (comma)", "csv"], ["answer", "Correct option"], ["why", "Why (Greek)"]]},
+  {h:"🧰 Toolkit · find the mistake", list:"toolkit.errors", item:[["wrong", "Sentence with the mistake"], ["right", "Correct sentence"], ["distract", "Another wrong version"], ["why", "Explanation (Greek)"]]},
+  {h:"🧰 Toolkit · useful phrases", list:"toolkit.phrases", item:[["name", "Group (Greek), e.g. Γνώμη"], ["items", "Phrases, one per line", "lines"]]},
+  {h:"👀 What students must write about", list:"points", item:[["icon", "Emoji"], ["text", "Point, as in the task"], ["greek", "Greek"],
+    ["keywords", "Words the checklist looks for (comma)", "csv"], ["frames", "Sentence frames, one per line:  start … end | example; example", "frames"],
+    ["build.answer", "🧩 Model sentence as tiles (spaces between words)", "tiles"], ["build.extra", "🧩 Trap tiles (comma)", "csv"], ["build.full", "🧩 Model sentence"], ["build.greek", "🧩 Model sentence in Greek"]]},
+  {h:"👀 Traps: things the task does NOT ask", list:"distractors", item:[["icon", "Emoji"], ["text", "Text"], ["greek", "Greek"]]},
+  {h:"🔗 Make the sentence longer", list:"stretch", item:[["base", "Short sentence"], ["options", "Longer versions, one per line:  ✓ correct  /  ✗ wrong | why (Greek)", "opts"]]},
+  {h:"🔗 Linking words", list:"linkers", item:[["text", "Sentence with ___"], ["options", "Options (comma)", "csv"], ["answer", "Correct option"], ["greek", "Greek"]]},
+  {h:"Opening and ending", f:[["openings", "Openings:  ✓ good  /  ✗ wrong | why", "opts"], ["closings", "Endings:  ✓ good  /  ✗ wrong | why", "opts"],
+    ["openWords", "Words a good opening contains (comma)", "csv"], ["closeWords", "Words a good ending contains (comma)", "csv"]]},
+  {h:"✍️ Model answer", f:[["model", "Model answer", "area"], ["modelGreek", "Model answer in Greek", "area"]]}
+];
+let ED_T = null, edDirty = false;
+const blankOf = item => { const o = {}; item.forEach(([k, , ty]) => setP(o, k, ["csv", "tiles", "lines", "opts", "frames"].includes(ty) ? [] : "")); return o; };
+function edField(path, label, ty){
+  const v = esc(fmtF(ty, getP(ED_T, path))), big = ["area", "lines", "opts", "frames"].includes(ty);
+  return `<label class="edf${big ? " wide" : ""}"><span>${esc(label)}</span>${big ? `<textarea data-p="${esc(path)}" data-t="${ty || "text"}" rows="${ty === "area" ? 4 : 3}">${v}</textarea>` : `<input data-p="${esc(path)}" data-t="${ty || "text"}" value="${v}">`}</label>`;
+}
+function openEditor(t){
+  ED_T = JSON.parse(JSON.stringify(t)); edDirty = false;
+  if(!ED_T.toolkit) ED_T.toolkit = {words:[], gaps:[], grammar:null, errors:[], phrases:[]};
+  if(!ED_T.toolkit.grammar) ED_T.toolkit.grammar = {title:"", rule:"", items:[]};
+  ["points", "distractors", "stretch", "linkers", "openings", "closings", "openWords", "closeWords"].forEach(k => { if(!Array.isArray(ED_T[k])) ED_T[k] = []; });
+  show("editor"); renderEditor();
+}
+function renderEditor(){
+  const t = ED_T;
+  $("edTitle").textContent = (t.example ? "Copy of " : "") + fullName(t);
+  $("edReady").checked = t.ready !== false;
+  $("edBody").innerHTML = ED.map((sec, si) => `<details class="card edsec"${si < 2 ? " open" : ""}><summary>${esc(sec.h)}${sec.list ? ` <small>${(getP(t, sec.list) || []).length}</small>` : ""}</summary>
+    ${sec.f ? `<div class="edgrid">${sec.f.map(([k, l, ty]) => edField(k, l, ty)).join("")}</div>` : ""}
+    ${sec.list ? (getP(t, sec.list) || []).map((_, i) => `<div class="edit-item"><div class="ehd"><b>${i + 1}</b><button type="button" data-mv="${si}:${i}:-1" aria-label="Up">↑</button><button type="button" data-mv="${si}:${i}:1" aria-label="Down">↓</button><button type="button" class="del" data-rm="${si}:${i}" aria-label="Remove">🗑</button></div>
+      <div class="edgrid">${sec.item.map(([k, l, ty]) => edField(sec.list + "." + i + "." + k, l, ty)).join("")}</div></div>`).join("") + `<button type="button" class="btn" data-add="${si}">+ Add</button>` : ""}
+  </details>`).join("");
+  const body = $("edBody");
+  body.querySelectorAll("[data-p]").forEach(el => el.addEventListener("input", () => { setP(ED_T, el.dataset.p, parseF(el.dataset.t, el.value)); edDirty = true; $("edMsg").textContent = "Not saved yet."; }));
+  const listOf = si => { const sec = ED[si]; let l = getP(ED_T, sec.list); if(!Array.isArray(l)){ l = []; setP(ED_T, sec.list, l); } return l; };
+  const keepOpen = () => [...body.querySelectorAll("details")].map(d => d.open);
+  const reopen = st => body.querySelectorAll("details").forEach((d, i) => { d.open = st[i]; });
+  body.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { const st = keepOpen(); listOf(+b.dataset.add).push(blankOf(ED[+b.dataset.add].item)); edDirty = true; renderEditor(); reopen(st); });
+  body.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const [si, i] = b.dataset.rm.split(":").map(Number), st = keepOpen(); listOf(si).splice(i, 1); edDirty = true; renderEditor(); reopen(st); });
+  body.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { const [si, i, d] = b.dataset.mv.split(":").map(Number), l = listOf(si), j = i + d; if(j < 0 || j >= l.length) return; const st = keepOpen(); [l[i], l[j]] = [l[j], l[i]]; edDirty = true; renderEditor(); reopen(st); });
+}
+function edWarnings(t){
+  const w = [], one = (opts, where) => { const n = (opts || []).filter(o => o.ok).length; if((opts || []).length && n !== 1) w.push(where + ": mark exactly one line with ✓ (now " + n + ")."); };
+  const mc = (list, where) => (list || []).forEach((g, i) => { if(!String(g.text || "").includes("___")) w.push(where + " " + (i + 1) + ": the sentence needs ___ for the gap."); if(!(g.options || []).includes(g.answer)) w.push(where + " " + (i + 1) + ": the correct option must be one of the options."); });
+  mc(t.toolkit.gaps, "Fill the gap"); mc(t.toolkit.grammar && t.toolkit.grammar.items, "Grammar question"); mc(t.linkers, "Linking word");
+  t.stretch.forEach((x, i) => one(x.options, "Make it longer " + (i + 1)));
+  one(t.openings, "Openings"); one(t.closings, "Endings");
+  t.points.forEach((p, i) => { if(!(p.keywords || []).length) w.push("Point " + (i + 1) + ": add some keywords, or the checklist can’t tick it."); if(!(p.frames || []).length) w.push("Point " + (i + 1) + ": add at least one sentence frame."); });
+  if(!t.points.length) w.push("Add at least one point students must write about.");
+  if(!String(t.prompt || "").trim()) w.push("The task text is empty.");
+  return w;
+}
+function saveEditor(){
+  const t = ED_T;
+  const g = t.toolkit.grammar;
+  if(g && !String(g.title || "").trim() && !(g.items || []).length) t.toolkit.grammar = null;
+  t.points.forEach(p => { if(p.build && !(p.build.answer || []).length) p.build = null; });
+  t.ready = $("edReady").checked;
+  if(t.example){ delete t.example; t.id = "t" + Date.now(); t.task = t.task || ""; }
+  if(settings.desc && settings.desc[t.id]){ delete settings.desc[t.id]; saveSettings(); }
+  storeTask(t); edDirty = false;
+  const w = edWarnings(t);
+  $("edMsg").textContent = "✅ Saved" + (t.ready ? ". Students will see it after you save the student page again." : " as a draft: students don’t see it yet.") + (w.length ? " Check: " + w.join(" ") : "");
+  $("edTitle").textContent = fullName(t);
+  openEditor(t);
+}
+async function askClaudeEdit(){
+  const req = $("edAsk").value.trim();
+  if(!req){ $("edMsg").textContent = "Write what Claude should change first."; return; }
+  const sample = window.claude && window.claude.use ? await claude.use("sample") : null;
+  if(!sample){ $("edMsg").textContent = "This works when the page is open in Claude."; return; }
+  const keep = {id:ED_T.id, task:ED_T.task, level:ED_T.level, topic:ED_T.topic, kind:ED_T.kind, words:ED_T.words, book:ED_T.book, page:ED_T.page, guide:ED_T.guide, ready:ED_T.ready, example:ED_T.example, desc:ED_T.desc};
+  const data = JSON.parse(JSON.stringify(ED_T)); ["id", "task", "ready", "example"].forEach(k => delete data[k]);
+  $("edAskGo").disabled = true; $("edMsg").innerHTML = '<span class="spin"></span>Claude is changing the task…';
+  try {
+    const {lang, desc} = levelInfo(ED_T.level);
+    const raw = await sample.json(`You help a teacher at a language school in Greece adjust a writing-practice task for Greek students. Language: ${lang}. Level: ${ED_T.level}: ${desc}.
+${settings.guideAll ? "The teacher's guidelines for every task: " + settings.guideAll + "\n" : ""}${ED_T.guide ? "The teacher's guidelines for this task: " + ED_T.guide + "\n" : ""}
+Here is the task as JSON:
+${JSON.stringify(data)}
+
+The teacher asks: """${req}"""
+
+Change what the request needs and keep everything else as it is. Keep the same JSON shape and the same rules: every gap and grammar question has exactly one correct option, which is one of its options; every list of openings, endings and longer sentences has exactly one item with "ok": true; tiles are single words. Reply with the whole task as JSON only.`, {modelTier:"default"});
+    const fresh = cleanTask(raw);
+    ED_T = Object.assign(fresh, keep, {guide:keep.guide, desc:keep.desc || fresh.desc});
+    if(!ED_T.toolkit) ED_T.toolkit = {words:[], gaps:[], grammar:{title:"", rule:"", items:[]}, errors:[], phrases:[]};
+    if(!ED_T.toolkit.grammar) ED_T.toolkit.grammar = {title:"", rule:"", items:[]};
+    edDirty = true; renderEditor();
+    $("edMsg").textContent = "Claude made the change. Check it, then press Save."; $("edAsk").value = "";
+  } catch(e){
+    $("edMsg").textContent = e && e.code === "not_granted" ? "Claude wasn’t allowed, so nothing changed." : "Something went wrong. Try again.";
+  } finally { $("edAskGo").disabled = false; }
+}
+($("edSave") || {}).onclick = saveEditor;
+($("edTry") || {}).onclick = () => { const t = JSON.parse(JSON.stringify(ED_T)); P_FROM_EDITOR = true; play(t); };
+($("edClose") || {}).onclick = () => { if(edDirty && !$("edClose").classList.contains("armed")){ $("edClose").classList.add("armed"); $("edClose").textContent = "Close without saving?"; setTimeout(() => { if($("edClose")){ $("edClose").classList.remove("armed"); $("edClose").textContent = "✕ Close"; } }, 3000); return; } $("edClose").classList.remove("armed"); $("edClose").textContent = "✕ Close"; ED_T = null; renderTasks(); show("teacher"); };
+($("edAskGo") || {}).onclick = askClaudeEdit;
+let P_FROM_EDITOR = false;
 
 /* ---------- online grades: the school's Google Sheet (Results tab), same password as Sentence Tiles ---------- */
 // Results rows: A date, B password, C name, D class, E game, F first, G second, H total, I mark /20, J score, K secs, L game id, M task
@@ -1427,7 +1602,8 @@ function stepBuild(){
     let tray = [...b.answer, ...b.extra].map((w, id) => ({w, id}));
     do { tray = shuffle(tray); } while(tray.length > 2 && tray.slice(0, b.answer.length).map(x => x.w).join(" ") === b.answer.join(" "));
     let line = [];
-    stage().innerHTML = head("Φτιάξε την πρόταση", "Πάτα τις λέξεις με τη σωστή σειρά. " + (b.extra.length ? b.extra.length + " λέξεις είναι παγίδες!" : "")) +
+    let caret = 0;   // where the next tapped word goes
+    stage().innerHTML = head("Φτιάξε την πρόταση", "Πάτα τις λέξεις με τη σωστή σειρά. " + (b.extra.length ? b.extra.length + " λέξεις είναι παγίδες! " : "") + "Πάτα μια λέξη της πρότασης για να τη βγάλεις. Για να βάλεις μια λέξη ανάμεσα, σύρε τη στη θέση της ή πάτα το κενό ανάμεσα σε δύο λέξεις.") +
       `<p class="count">Πρόταση ${k + 1} από ${list.length}</p>
        <div class="cue"><span class="chip">${esc(p.icon)} <span lang="${P.lang}">${esc(p.text)}</span></span></div>
        <p class="gk">🇬🇷 ${esc(b.greek)}</p>
@@ -1435,15 +1611,80 @@ function stepBuild(){
        <div class="tray" id="tray"></div>
        <p class="bigans" id="ans" hidden lang="${P.lang}"></p>
        <p class="fb" aria-live="polite"></p>
-       <div class="nav"><button class="btn left" id="clr" type="button">Καθάρισμα</button><button class="go" id="chk" type="button">Έλεγχος</button></div>`;
-    const draw = () => {
-      $("track").innerHTML = line.map(x => `<button class="tile" type="button" data-id="${x.id}" lang="${P.lang}">${esc(x.w)}</button>`).join("");
-      $("tray").innerHTML = tray.filter(x => !line.includes(x)).map(x => `<button class="tile" type="button" data-id="${x.id}" lang="${P.lang}">${esc(x.w)}</button>`).join("");
-      $("track").querySelectorAll(".tile").forEach(el => el.onclick = () => { if(done) return; line = line.filter(x => x.id !== +el.dataset.id); $("track").className = "track"; fb(""); draw(); });
-      $("tray").querySelectorAll(".tile").forEach(el => el.onclick = () => { if(done) return; line.push(tray.find(x => x.id === +el.dataset.id)); $("track").className = "track"; fb(""); draw(); });
+       <div class="nav start"><button class="go" id="chk" type="button">Έλεγχος</button><button class="btn" id="clr" type="button">Καθάρισμα</button></div>`;
+    const byId = id => tray.find(x => x.id === id);
+    const changed = () => { $("track").className = "track"; fb(""); draw(); };
+    // put word `id` at position `at` of the line (taking it out of its old place first)
+    const place = (id, at) => {
+      const it = byId(id), old = line.indexOf(it);
+      if(old >= 0){ line.splice(old, 1); if(old < at) at--; if(old < caret) caret--; }
+      at = Math.max(0, Math.min(at, line.length));
+      line.splice(at, 0, it); caret = at + 1;
     };
+    const remove = id => { const i = line.indexOf(byId(id)); if(i < 0) return; line.splice(i, 1); if(i < caret) caret--; };
+    const draw = () => {
+      caret = Math.max(0, Math.min(caret, line.length));
+      const slot = i => `<span class="slot${i === caret && line.length ? " on" : ""}" data-slot="${i}" role="button" aria-label="Βάλε την επόμενη λέξη εδώ"></span>`;
+      $("track").innerHTML = line.length ? line.map((x, i) => slot(i) + `<button class="tile" type="button" data-id="${x.id}" lang="${P.lang}">${esc(x.w)}</button>`).join("") + slot(line.length) : "";
+      $("tray").innerHTML = tray.filter(x => !line.includes(x)).map(x => `<button class="tile" type="button" data-id="${x.id}" lang="${P.lang}">${esc(x.w)}</button>`).join("");
+      $("track").querySelectorAll(".slot").forEach(el => el.onclick = () => { if(done) return; caret = +el.dataset.slot; draw(); });
+      stage().querySelectorAll(".tile").forEach(el => wireTile(el));
+    };
+    // tap: a word below goes in at the blue line; a word in the sentence goes back down
+    // drag: drop a word anywhere in the sentence, or drag a sentence word out to take it back
+    let drag = null;
+    const insertIndex = (x, y) => {
+      const tiles = [...$("track").querySelectorAll(".tile:not(.dragging)")];
+      for(let i = 0; i < tiles.length; i++){
+        const r = tiles[i].getBoundingClientRect();
+        if(y < r.top) return i;
+        if(y <= r.bottom && x < r.left + r.width / 2) return i;
+      }
+      return tiles.length;
+    };
+    const overTrack = (x, y) => { const r = $("track").getBoundingClientRect(); return x > r.left - 20 && x < r.right + 20 && y > r.top - 30 && y < r.bottom + 30; };
+    function wireTile(el){
+      const id = +el.dataset.id, inLine = !!el.closest("#track");
+      el.onpointerdown = e => {
+        if(done || e.button > 0) return;
+        drag = {id, el, inLine, x0:e.clientX, y0:e.clientY, on:false};
+        try { el.setPointerCapture(e.pointerId); } catch(err){}
+      };
+      el.onpointermove = e => {
+        if(!drag || drag.el !== el) return;
+        if(!drag.on){
+          if(Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+          drag.on = true;
+          const r = el.getBoundingClientRect();
+          drag.dx = e.clientX - r.left; drag.dy = e.clientY - r.top;
+          drag.ghost = el.cloneNode(true); drag.ghost.classList.add("ghost"); document.body.appendChild(drag.ghost);
+          drag.mark = document.createElement("span"); drag.mark.className = "dropmark";
+          el.classList.add("dragging");
+        }
+        drag.ghost.style.left = (e.clientX - drag.dx) + "px"; drag.ghost.style.top = (e.clientY - drag.dy) + "px";
+        if(overTrack(e.clientX, e.clientY)){
+          const i = insertIndex(e.clientX, e.clientY), tiles = [...$("track").querySelectorAll(".tile:not(.dragging)")];
+          if(tiles[i]) $("track").insertBefore(drag.mark, tiles[i]); else $("track").appendChild(drag.mark);
+        } else drag.mark.remove();
+      };
+      const finish = e => {
+        if(!drag || drag.el !== el) return;
+        const d = drag; drag = null;
+        if(!d.on){   // a tap
+          if(d.inLine) remove(id); else place(id, caret);
+          return changed();
+        }
+        d.ghost.remove(); d.mark.remove(); el.classList.remove("dragging");
+        if(e.type !== "pointercancel" && overTrack(e.clientX, e.clientY)) place(id, insertIndex(e.clientX, e.clientY));
+        else if(d.inLine) remove(id);
+        changed();
+      };
+      el.onpointerup = finish; el.onpointercancel = finish;
+      el.onclick = e => e.preventDefault();
+      el.onkeydown = e => { if(done) return; if(e.key === "Enter" || e.key === " "){ e.preventDefault(); if(inLine) remove(id); else place(id, caret); changed(); } };
+    }
     draw();
-    $("clr").onclick = () => { if(done) return; line = []; $("track").className = "track"; fb(""); draw(); };
+    $("clr").onclick = () => { if(done) return; line = []; caret = 0; changed(); };
     const end = good => {
       done = true;
       got += good ? (tries === 0 ? 1 : .5) : 0;
@@ -1641,7 +1882,7 @@ async function aiFeedback(text){
 Writing task: ${t.prompt}
 Things to write about: ${t.points.map(p => p.text).join("; ")}
 Target length: ${t.words} words.
-Student's text:
+${t.guide ? "The teacher's guidelines for this task (check the text against them): " + t.guide + "\n" : ""}${settings.guideAll && !IS_STU ? "The teacher's guidelines for every task: " + settings.guideAll + "\n" : ""}Student's text:
 """
 ${text.slice(0, 4000)}
 """
@@ -1738,7 +1979,22 @@ function drill(lang, task){
 /* ---------- start ---------- */
 showSound();
 const pending = new URLSearchParams(location.search).get("t");
-if(IS_STU){ showLibrary(); if(pending) goTask(pending); if(online() && STU){ postResult(null); loadGrades().then(() => { if(!$("library").hidden) showLibrary(); }); } }
+// A login handed over by another SKooL page (e.g. SKooL Tests): …/?t=1809#login=953KRI
+// The password is in the # part, which never reaches a server, and is removed from the address at once.
+const handed = (() => { const m = location.hash.match(/(?:^#|&)login=([^&]+)/); return m ? cleanPw(decodeURIComponent(m[1])) : ""; })();
+if(handed){ try { history.replaceState(null, "", location.pathname + location.search); } catch(e){} }
+async function boot(){
+  if(handed && online() && PW_OK.test(handed) && !(STU && STU.pw === handed)){
+    $("libNote").textContent = "🔑 Σύνδεση…";
+    try {
+      const r = await api({action:"login", pw:handed});
+      if(r.status === "ok"){ setStu({name:r.name, pw:handed, stats:r.stats, classes:Array.isArray(r.classes) ? r.classes : []}); GRADES = []; SGRADES = []; myLevel(true); await loadGrades(); }
+    } catch(e){}
+  }
+  showLibrary(); if(pending) goTask(pending);
+  if(online() && STU){ postResult(null); loadGrades().then(() => { if(!$("library").hidden) showLibrary(); }); }
+}
+if(IS_STU) boot();
 else { applyNums(); showSettings(); $("tLvl").value = $("lvl").value; $("words").value = WORDS[$("lvl").value.slice(1)]; fillSchoolSelect(); renderTasks(); show("teacher"); cloudInit(); }
 }
 </script></body></html>
