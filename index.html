@@ -240,6 +240,9 @@ details.plan p{margin:.4rem 0 0;white-space:pre-line;font-weight:400;font-size:1
 .login label{display:grid;gap:.2rem}
 .login input{font-size:1.25rem;padding:.5rem .7rem;border-radius:10px;border:3px solid var(--track);background:var(--bg);color:var(--ink);width:100%}
 #lgPw{letter-spacing:.15em;text-transform:uppercase}
+.pwrow{display:flex;gap:.4rem;align-items:stretch}
+.pwrow input{flex:1;min-width:0}
+.pwrow .eye{flex:none;width:3.2rem;font-size:1.4rem;border-radius:10px;border:3px solid var(--track);background:var(--surface);color:var(--ink)}
 .login .lgrule{margin:0;font-size:.95rem;color:var(--muted);font-weight:400}
 .login .lgmsg{margin:0;min-height:1.3rem}
 .login .lgmsg.bad{color:var(--bad)}
@@ -280,6 +283,7 @@ details.plan p{margin:.4rem 0 0;white-space:pre-line;font-weight:400;font-size:1
 .stable{width:100%;border-collapse:collapse;font-size:1.02rem}
 .stable th{font-size:.8rem;color:var(--muted);text-align:center;padding:.35rem .3rem;border-bottom:2px solid var(--track)}
 .stable th:first-child{text-align:left}
+.stable th small{display:block;font-weight:400;font-size:.7rem}
 .stable td{padding:.45rem .3rem;vertical-align:middle}
 .stable .tk{font-weight:700}
 .stable .tk .num{background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:.1rem .45rem;margin-right:.3rem;font-size:.95rem}
@@ -674,7 +678,7 @@ function applyNums(){ [EXAMPLE, EXAMPLE_ESSAY].forEach(e => { const v = (setting
 const loadRes = () => { try { return JSON.parse(localStorage.getItem(RES)) || {}; } catch(e){ return {}; } };
 function saveRes(id, stars, text){
   const all = loadRes(), r = all[id] || {attempts:0, best:0};
-  r.attempts++; r.best = Math.max(r.best, stars); r.last = stars; r.text = text; r.date = new Date().toISOString().slice(0, 10);
+  r.sum = (r.sum != null ? r.sum : r.best * r.attempts) + stars; r.attempts++; r.best = Math.max(r.best, stars); r.last = stars; r.text = text; r.date = new Date().toISOString().slice(0, 10);
   all[id] = r;
   try { localStorage.setItem(RES, JSON.stringify(all)); } catch(e){}
 }
@@ -1014,12 +1018,21 @@ function renderLogin(msg, bad){
     return;
   }
   box.innerHTML = `<h3>Σύνδεση</h3>
-    <label>Ο κωδικός σου<input id="lgPw" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="π.χ. 123ABC"></label>
+    <label for="lgPw">Ο κωδικός σου</label>
+    <div class="pwrow"><input id="lgPw" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="π.χ. 123ABC"><button type="button" class="eye" id="lgEye" aria-label="Δείξε τον κωδικό" aria-pressed="false">👁</button></div>
     <p class="lgrule">Ο μοναδικός σου κωδικός του σχολείου: 3 ή 4 αριθμοί και 3 κεφαλαία αγγλικά γράμματα. Η τάξη σου βρίσκεται μόνη της.</p>
     <label id="lgNameRow" hidden>Γράψε το μικρό σου όνομα<input id="lgName" type="text" maxlength="30" autocomplete="off"></label>
     <button class="btn primary" id="lgGo" type="button" disabled>Είσοδος</button>
     <p class="lgmsg"></p>`;
   const pw = $("lgPw"), go = $("lgGo"), m = box.querySelector(".lgmsg"), nm = $("lgName");
+  $("lgEye").onclick = () => {
+    const show = pw.type === "password";
+    pw.type = show ? "text" : "password";
+    $("lgEye").textContent = show ? "🙈" : "👁";
+    $("lgEye").setAttribute("aria-pressed", show);
+    $("lgEye").setAttribute("aria-label", show ? "Κρύψε τον κωδικό" : "Δείξε τον κωδικό");
+    pw.focus();
+  };
   let firstTime = false;
   const say = (t, b) => { m.textContent = t || ""; m.classList.toggle("bad", !!b); };
   if(msg) say(msg, bad);
@@ -1066,11 +1079,11 @@ async function previewApi(b){
   const classes = [...new Set(rows.map(r => String(r[0] || "").replace(/^-+/, "").trim()).filter(Boolean))];
   if(b.action === "login") return {status:"ok", name:String(rows[0][8] || "").trim(), classes};
   if(b.action === "grades"){
-    if(!PV.gb) PV.gb = await sheetVals(settings.gradebookId, "ALLGRADES!A2:L");
+    if(!PV.gb) PV.gb = await sheetVals(settings.gradebookId, "ALLGRADES!A2:M");
     if(!PV.res) PV.res = await sheetVals(settings.sheetId, "Results!A2:N");
     const num = v => parseFloat(String(v).replace(",", "."));
     const school = PV.gb.filter(r => cleanP(r[3]) === pw && String(r[2] || "").trim() && !isNaN(num(r[10])) && !/-W-/.test(String(r[8] || "")))
-      .map(r => ({date:isoDate(r[0]), task:String(r[2]).trim(), desc:String(r[8] || ""), mark:num(r[10]), tries:+r[11] || 1}));
+      .map(r => ({date:isoDate(r[0]), task:String(r[2]).trim(), desc:String(r[8] || ""), mark:num(r[10]), avg:num(r[12]), tries:+r[11] || 1}));
     const app = PV.res.filter(r => cleanP(r[1]) === pw && /-W(-|$)/.test(String(r[4] || "")))
       .map(r => [isoDate(r[0]), "", r[2], r[3], r[4], r[5], r[6], r[7], num(r[8]), r[9], r[10], r[11], String(r[12] || ""), r[13]]);
     return {status:"ok", school, app};
@@ -1146,16 +1159,15 @@ let pendingT = "";
 /* ---------- student library ---------- */
 let libLevel = (new URLSearchParams(location.search).get("class") || "").toUpperCase().replace(/^.*?([ED](?:JAB|A1|A2|B12|B1|B2|C12|C1|C2|A|B))$/, "$1");
 const marksOf = (rows, pred) => rows.filter(pred).map(x => +String(x[8]).replace(",", ".") || 0);
-function bestOf(t){
-  const res = loadRes()[t.id], marks = marksOf(GRADES, x => String(x[11]) === t.id);
-  if(res) marks.push(res.best);
-  return marks.length ? {best:Math.max(...marks), times:marks.length} : null;
+const r1 = x => Math.round(x * 10) / 10;
+function practiceOf(pred, versions){
+  let marks = online() ? marksOf(GRADES, pred) : [], sumL = 0, nL = 0, bestL = 0;
+  if(!marks.length) versions.forEach(v => { const r = loadRes()[v.id]; if(r){ sumL += r.sum != null ? r.sum : r.best * r.attempts; nL += r.attempts; bestL = Math.max(bestL, r.best); } });
+  if(marks.length) return {avg:r1(sum(marks) / marks.length), times:marks.length, best:Math.max(...marks)};
+  return nL ? {avg:r1(sumL / nL), times:nL, best:bestL} : null;
 }
-function bestOfNo(no, versions){
-  const marks = marksOf(GRADES, x => isWriting(x) && String(x[12]) === String(no));
-  versions.forEach(v => { const r = loadRes()[v.id]; if(r) marks.push(r.best); });
-  return marks.length ? {best:Math.max(...marks), times:marks.length} : null;
-}
+const bestOf = t => practiceOf(x => String(x[11]) === t.id, [t]);
+const bestOfNo = (no, versions) => practiceOf(x => isWriting(x) && String(x[12]) === String(no), versions);
 const fmt = n => String(n).replace(".", ",");
 let showAll = false;
 // the student's own level(s), from the classes the school register gives at login
@@ -1168,7 +1180,8 @@ function schoolMark(no){
   const rows = SGRADES.filter(g => String(g.task) === String(no) && g.mark !== null && !isNaN(g.mark));
   if(!rows.length) return null;
   rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  return {mark:Math.round(rows[0].mark * 10) / 10, tries:Math.max(rows.length, +rows[0].tries || 1), date:rows[0].date};
+  const g = rows[0], m = g.avg != null && !isNaN(g.avg) ? g.avg : g.mark;   // column M (AVERAGE) of ALLGRADES
+  return {mark:r1(m), tries:Math.max(+g.tries || 1, 1), date:g.date};
 }
 function showLibrary(msg){
   show("library");
@@ -1201,12 +1214,12 @@ function showLibrary(msg){
       <div class="sums"><span>Μέσος όρος τάξης <b>${graded.length ? fmt(avg) + "/20" : "–"}</b></span><span>Βαθμολογήθηκαν <b>${graded.length}/${rows.length}</b></span><span>Κάτω από τη βάση <b class="${low.length ? "no" : ""}">${low.length}</b></span></div>
       ${weakest.length ? `<p class="weak">💪 Ξεκίνα από αυτές: ${weakest.map(r => `<a href="#" data-jump="${esc(r.x.no)}">${esc(r.x.no)} ${esc(r.x.type)} (${fmt(r.sm.mark)})</a>`).join(" · ")}</p>` : graded.length ? `<p class="weak ok">✅ Όλες οι εργασίες σου είναι πάνω από τη βάση. Μπορείς να εξασκηθείς για να ανεβάσεις τον βαθμό σου!</p>` : ""}
     </li>
-    <li class="gtable"><div class="tscroll"><table class="stable"><thead><tr><th>Εργασία</th><th>Βαθμός τάξης</th><th>Εξάσκηση</th></tr></thead><tbody>
+    <li class="gtable"><div class="tscroll"><table class="stable"><thead><tr><th>Εργασία</th><th>Βαθμός τάξης<small>μέσος όρος</small></th><th>Εξάσκηση<small>μέσος όρος</small></th></tr></thead><tbody>
     ${rows.map(({x, vs, sm, b}) => `<tr class="${sm && sm.mark < pass ? "weakrow" : ""}" data-no="${esc(x.no)}">
         <td class="tk"><span class="num">${esc(x.no)}</span> ${esc(x.type || (vs[0] ? descOf(vs[0]) : ""))}</td>
-        ${cell(sm && sm.mark, sm ? (sm.tries > 1 ? sm.tries + " φορές" : sm.date.split("-").reverse().slice(0, 2).join("/")) : "")}
-        ${cell(b && b.best, b && b.times > 1 ? b.times + " φορές" : "")}</tr>
-      <tr class="vrow" data-no="${esc(x.no)}"><td colspan="3">${vs.length ? `<div class="vers">${vs.map(v => { const vb = bestOf(v); return `<button type="button" data-id="${esc(v.id)}">▶ ${esc(descOf(v))}${vb ? ` <small>${fmt(vb.best)}/20</small>` : ""}</button>`; }).join("")}</div>` : `<span class="none">Δεν υπάρχει ακόμη εξάσκηση.</span>`}</td></tr>`).join("")}
+        ${cell(sm && sm.mark, sm ? (sm.tries > 1 ? sm.tries + " φορές" : "1 φορά") : "")}
+        ${cell(b && b.avg, b ? (b.times > 1 ? b.times + " φορές · καλύτερος " + fmt(b.best) : "1 φορά") : "")}</tr>
+      <tr class="vrow" data-no="${esc(x.no)}"><td colspan="3">${vs.length ? `<div class="vers">${vs.map(v => { const vb = bestOf(v); return `<button type="button" data-id="${esc(v.id)}">▶ ${esc(descOf(v))}${vb ? ` <small>${vb.times}× · μ.ό. ${fmt(vb.avg)}</small>` : ""}</button>`; }).join("")}</div>` : `<span class="none">Δεν υπάρχει ακόμη εξάσκηση.</span>`}</td></tr>`).join("")}
     </tbody></table></div></li>`;
   $("libList").querySelectorAll("[data-id]").forEach(b => b.onclick = () => play(LIB().find(t => t.id === b.dataset.id)));
   $("libList").querySelectorAll("[data-jump]").forEach(a => a.onclick = e => { e.preventDefault(); const el = document.querySelector(`tr.vrow[data-no="${CSS.escape(a.dataset.jump)}"]`); if(el){ el.scrollIntoView({behavior:"smooth", block:"center"}); el.classList.add("fresh"); } });
@@ -1683,7 +1696,7 @@ function showResults(){
   if(online() && STU && !PREVIEW){
     const t = P.task, d = new Date(), pad = n => String(n).padStart(2, "0");
     const body = {action:"result", pw:STU.pw, name:STU.name, cls:((STU.classes || []).find(c => levelOf(c) === t.level)) || stuClass() || t.level, game:t.id, code:t.level + "-W", task:t.task || "", desc:descOf(t),
-                  first:round1(prac * 20 / 3), second:round1(writ * 40 / 3), total:20, mark, score:mark, secs:Math.round((Date.now() - P.t0) / 1000)};
+                  first:round1(prac * 20 / 3), second:round1(writ * 40 / 3), total:20, mark, score:mark, secs:Math.round((Date.now() - P.t0) / 1000), text:String(P.text || "").slice(0, 20000)};
     GRADES.push([d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()), "", STU.name, body.cls, body.code, body.first, body.second, 20, mark, mark, body.secs, t.id, t.task]);
     saveGrades();
     postResult(body).then(ok => { if($("saveNote")) $("saveNote").textContent = ok ? "☁️ Ο βαθμός σου αποθηκεύτηκε. Τον βλέπεις από κάθε συσκευή." : "⚠️ Δεν υπάρχει σύνδεση τώρα. Ο βαθμός θα σταλεί την επόμενη φορά."; });
