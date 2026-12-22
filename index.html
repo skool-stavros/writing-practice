@@ -380,6 +380,10 @@ details.plan p{margin:.4rem 0 0;white-space:pre-line;font-weight:400;font-size:1
 .quote{margin:0;padding:.7rem .9rem;border-left:6px solid var(--tile-edge);background:var(--bg);border-radius:0 12px 12px 0;font-weight:400;font-size:1.05rem;white-space:pre-line}
 .ordl,.ordp{display:grid;gap:.45rem}
 .ordl{min-height:3.2rem;padding:.5rem;border:3px dashed var(--muted);border-radius:14px;background:var(--track)}
+.ordc.lock{opacity:.75;cursor:default}
+.pabout{display:grid;gap:.15rem;margin:.2rem 0 .5rem;padding:.6rem .9rem;border-radius:12px;background:var(--track);border-left:6px solid var(--accent)}
+.pabout span{font-size:.9rem;color:var(--muted)}
+.pabout b{font-size:1.12rem}
 .ordl .ph{margin:0;color:var(--muted);font-weight:400}
 .ordc{display:flex;gap:.6rem;align-items:flex-start;text-align:left;font-size:1.08rem;font-weight:400;padding:.6rem .8rem;border-radius:12px;border:3px solid var(--track);background:var(--surface);color:var(--ink);white-space:pre-line}
 .ordc b{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:.95rem}
@@ -1106,7 +1110,7 @@ Reply with JSON only, in this shape:
 "closings": [exactly 3 items, same shape] (one good closing, without the student's name; two wrong),
 "model": "a model answer in ${lang} that covers all the points in order, uses the style of the frames, the linking words and the good opening and closing, and has ${words} words. Put a blank line between paragraphs. Students will copy it into their notebook as a model, so it must be correct and clear. Each main paragraph has 3-5 sentences in a clear order: topic sentence, then reason, example, result.",
 "modelGreek": "Greek translation of the model answer",
-"structure": [one item per paragraph of the model answer, in the same order: {"role": "short Greek name of the paragraph (essays/articles: Εισαγωγή, 1ο κύριο θέμα, 2ο κύριο θέμα…, Επίλογος; letters/emails: Αρχή, Κύριο μέρος, Τέλος)", "job": "what this paragraph does, in one short simple Greek sentence", "topic": the 0-based number of the paragraph's topic sentence (usually 0), "jobs": [one label for EACH sentence of the paragraph (a sentence ends with . ! or ?), in order, chosen from: Θέμα, Ερώτηση, Κύρια ιδέα, Εξήγηση, Παράδειγμα, Αντίθεση, Αποτέλεσμα, Γνώμη, Σύνοψη, Χαιρετισμός, Αποχαιρετισμός], "odd": "ONLY for the main paragraphs (not the first or the last): one sentence in ${lang} on the same general topic that does NOT belong in this paragraph because it is about another idea; same level and length as the others; empty string for the first and last paragraph"}],
+"structure": [one item per paragraph of the model answer, in the same order: {"role": "short Greek name of the paragraph (essays/articles: Εισαγωγή, 1ο κύριο θέμα, 2ο κύριο θέμα…, Επίλογος; letters/emails: Αρχή, Κύριο μέρος, Τέλος)", "job": "what this paragraph is about, in one short simple Greek sentence that names its idea (e.g. «Ένα πλεονέκτημα του διαβάσματος μόνος: η συγκέντρωση.»), different for every paragraph, without copying words from its sentences; students see it and must find the paragraph's sentences", "topic": the 0-based number of the paragraph's topic sentence (usually 0), "jobs": [one label for EACH sentence of the paragraph (a sentence ends with . ! or ?), in order, chosen from: Θέμα, Ερώτηση, Κύρια ιδέα, Εξήγηση, Παράδειγμα, Αντίθεση, Αποτέλεσμα, Γνώμη, Σύνοψη, Χαιρετισμός, Αποχαιρετισμός], "odd": "ONLY for the main paragraphs (not the first or the last): one sentence in ${lang} on the same general topic that does NOT belong in this paragraph because it is about another idea; same level and length as the others; empty string for the first and last paragraph"}],
 "toolkit": {
   "words": [8-10 items {"en": "a useful word or chunk (collocation) for THIS task, exactly as students should write it", "gr": "Greek meaning"}],
   "gaps": [4 items {"text": "a sentence with ___ for one missing word (from the words or a key form)", "options": [3 options], "answer": "the only correct option", "greek": "Greek translation of the full sentence"}],
@@ -1246,8 +1250,8 @@ const ED_STEPS = [
   {st:-1, h:"The task", about:"What students read and the name they see."},
   {st:0, h:"Step 1 · 🧰 Words and grammar · 5 points", about:"Students learn the words and grammar first: match words, fill gaps, a grammar rule with questions, find the mistake, sort useful phrases."},
   {st:1, h:"Step 2 · 👀 Understand the task · 1 point", about:"Students tap the things the task asks for. The traps are things it does NOT ask for."},
-  {st:2, h:"Step 3 · 🧱 Paragraphs · 4 points", about:"All the paragraphs of the model essay (step 6), one by one: the order of the paragraphs; the introduction: what it does and a good opening; each main paragraph: its topic sentence, then what each sentence does or which sentence does not belong; the ending: the writer's opinion and a good ending."},
-  {st:3, h:"Step 4 · 🧩 Developing ideas · 4 points", about:"Students put the sentences of the main paragraphs of the model essay in order, then build one key sentence per point from word tiles."},
+  {st:2, h:"Step 3 · 🧱 Paragraphs · 4 points", about:"Students build every paragraph of the model essay (step 6), in mixed order: they are told what the paragraph is about (“What the paragraph does”) and choose its sentences from a list of up to 10 (with sentences from other paragraphs and the sentences that do not belong), then put them in order. Then they put the paragraphs in order (without being told which are wrong) and choose a good opening and ending."},
+  {st:3, h:"Step 4 · 🧩 Developing ideas · 4 points", about:"Students build one key sentence per point from word tiles."},
   {st:4, h:"Step 5 · 🔗 Linking · 6 points", about:"The sentences of every paragraph of the model essay, one paragraph after the other: join two sentences the way the model essay does, then put the paragraph's linking words back (made automatically from the model essay)."},
   {st:5, h:"Step 6 · 📒 Model essay", about:"The mark from steps 1-5 appears, then the model essay students copy into their notebook. It is also the source of steps 3 and 4."}
 ];
@@ -1263,7 +1267,7 @@ const ED = [
   {st:0, h:"Useful phrases", list:"toolkit.phrases", item:[["name", "Group (Greek), e.g. Γνώμη"], ["items", "Phrases, one per line", "lines"]], regen:["toolkit.phrases"], what:"the useful phrases, in 3-4 groups"},
   {st:1, h:"What students must write about", list:"points", item:[["icon", "Emoji"], ["text", "Point, as in the task"], ["greek", "Greek"]], regen:["points", "distractors"], what:"the points the task asks for and the traps (keep every point that is in the task)"},
   {st:1, h:"Traps: things the task does NOT ask", list:"distractors", item:[["icon", "Emoji"], ["text", "Text"], ["greek", "Greek"]], regen:["distractors"], what:"the 2 traps: things on the same topic that the task does NOT ask for"},
-  {st:2, h:"Paragraphs of the model essay", list:"structure", item:[["role", "Name (Greek), e.g. Εισαγωγή"], ["job", "What the paragraph does (Greek)"], ["topic", "Topic sentence: number of the sentence (0 = none)", "pos"], ["jobs", "What each sentence does (Greek), one line per sentence: Κύρια ιδέα, Εξήγηση, Παράδειγμα, Αντίθεση, Αποτέλεσμα, Γνώμη…", "lines"], ["odd", "A sentence that does NOT belong here (main paragraphs only)"]], regen:["structure"], what:"the paragraph names, jobs, topic sentences, one label per sentence (jobs) and, for the main paragraphs, one sentence that does not belong (odd): one item per paragraph of the current model essay; do not change the model essay"},
+  {st:2, h:"Paragraphs of the model essay", list:"structure", item:[["role", "Name (Greek), e.g. Εισαγωγή"], ["job", "What the paragraph is about (Greek), e.g. Ένα πλεονέκτημα: η συγκέντρωση. Students see it when they build the paragraph"], ["topic", "Topic sentence: number of the sentence (0 = none)", "pos"], ["jobs", "What each sentence does (Greek), one line per sentence: Κύρια ιδέα, Εξήγηση, Παράδειγμα, Αντίθεση, Αποτέλεσμα, Γνώμη…", "lines"], ["odd", "A sentence that does NOT belong here (main paragraphs only)"]], regen:["structure"], what:"the paragraph names, jobs, topic sentences, one label per sentence (jobs) and, for the main paragraphs, one sentence that does not belong (odd): one item per paragraph of the current model essay; do not change the model essay"},
   {st:3, h:"Word tiles: one key sentence per point", list:"points", noAdd:true, item:[["text", "Point (change it in step 2)", "ro"], ["build.answer", "Sentence as tiles (spaces between words)", "tiles"], ["build.extra", "Trap tiles (comma)", "csv"], ["build.full", "The sentence"], ["build.greek", "In Greek"]], regen:["points"], what:"only the word-tile sentence (build) of each point: keep each point's text, icon and greek exactly as they are"},
   {st:4, h:"Make the sentence longer (only for older tasks without joins)", list:"stretch", item:[["base", "Short sentence"], ["options", "Longer versions, one per line:  ✓ correct  /  ✗ wrong | why (Greek)", "opts"]], regen:["stretch"], what:"the 2 make-it-longer questions"},
   {st:4, h:"Join two sentences (one per paragraph)", list:"joins", item:[["para", "Paragraph (1 = first)", "pos"], ["a", "Sentence 1"], ["b", "Sentence 2"], ["options", "Joined versions, one per line:  ✓ the sentence of the model essay  /  ✗ wrong | why (Greek)", "opts"]], regen:["joins"], what:"the join-two-sentences questions: ONE for each paragraph of the current model essay, with \"para\" = the 0-based paragraph number; a and b are two short sentences made from one sentence of that paragraph that has a linking word; the correct option is that sentence EXACTLY as in the model essay, the two wrong ones have ONE typical cohesion or punctuation mistake each, why in Greek"},
@@ -1318,7 +1322,6 @@ function edWarnings(t){
   mc(t.toolkit.gaps, "Fill the gap"); mc(t.toolkit.grammar && t.toolkit.grammar.items, "Grammar question"); mc(t.linkers, "Linking word");
   t.stretch.forEach((x, i) => one(x.options, "Make it longer " + (i + 1)));
   (t.joins || []).forEach((x, i) => one(x.options, "Join two sentences " + (i + 1)));
-  const sst = structureOf(t); paragraphsOf(t).forEach((p, i) => { const jb = (sst[i] && sst[i].jobs) || [], n = sentencesOf(p).length; if(jb.length && jb.length !== n) w.push("Paragraph " + (i + 1) + ": “What each sentence does” has " + jb.length + " lines but the paragraph has " + n + " sentences, so students skip that question."); });
   one(t.openings, "Openings"); one(t.closings, "Endings");
   const np = paragraphsOf(t).length;
   if((t.structure || []).length && t.structure.length !== np) w.push("The model essay has " + np + " paragraphs but “Paragraphs of the model essay” has " + t.structure.length + " items: make them match, or students get standard paragraph names.");
@@ -1976,45 +1979,25 @@ function structureOf(t){
 /* step 3: paragraphs: their order, their job, their topic sentence */
 function stepParagraphs(){
   const t = P.task, ps = paragraphsOf(t), st = structureOf(t), items = [], n = ps.length, essay = isEssay(t);
-  if(n >= 2) items.push({kind:"order", label:"Βάλε τις παραγράφους του κειμένου στη σωστή σειρά.", items:ps, long:true});
-  const jobs = st.map(s => s.role + ": " + s.job), tag = i => n > 1 ? "Παράγραφος " + (i + 1) + " · " : "";
-  const roleQ = i => { const others = shuffle(jobs.filter((j, k) => k !== i && j !== jobs[i])).slice(0, 3);
-    if(others.length) items.push({kind:"mcq", label:tag(i) + "Τι κάνει αυτή η παράγραφος;", quote:ps[i], opts:shuffle([{text:jobs[i], ok:true}, ...others.map(x => ({text:x, ok:false}))])}); };
-  const topicQ = i => { const ss = sentencesOf(ps[i]), k = st[i].topic; if(k < 0 || ss.length < 2 || !ss[k]) return false;
-    items.push({kind:"mcq", label:tag(i) + "Ποια είναι η κύρια πρόταση (topic sentence); Αυτή λέει την ιδέα της παραγράφου.", quote:ps[i], opts:shuffle(ss.slice(0, 5).concat(k >= 5 ? [ss[k]] : []).map(x => ({text:x, ok:x === ss[k]})))}); return true; };
-  const LABELS = ["Κύρια ιδέα", "Εξήγηση", "Παράδειγμα", "Αντίθεση", "Αποτέλεσμα", "Γνώμη"];
-  const tagQ = i => { const ss = sentencesOf(ps[i]), jb = (st[i].jobs || []).map(String); if(ss.length < 2 || jb.length !== ss.length) return false;
-    const own = [...new Set(jb)], extra = shuffle(LABELS.filter(l => !own.includes(l))).slice(0, Math.max(1, 4 - own.length));
-    items.push({kind:"tag", label:tag(i) + "Τι κάνει κάθε πρόταση; Διάλεξε μία ετικέτα για κάθε πρόταση.", sents:ss, jobs:jb, labels:shuffle([...own, ...extra])}); return true; };
-  const oddQ = i => { const ss = sentencesOf(ps[i]), odd = String(st[i].odd || "").trim(); if(!odd || ss.length < 2) return false;
-    const all = ss.slice(); all.splice(1 + Math.floor(Math.random() * ss.length), 0, odd);
-    items.push({kind:"mcq", label:tag(i) + "Ποια πρόταση ΔΕΝ ανήκει σε αυτή την παράγραφο; Μια παράγραφος μιλάει για μία μόνο ιδέα.", opts:all.map(x => ({text:x, ok:x === odd, why:"Αυτή η πρόταση ανήκει στην παράγραφο: μιλάει για την ίδια ιδέα."})), track:false}); return true; };
-  const opinionQ = i => { const ss = sentencesOf(ps[i]), jb = st[i].jobs || [], k = jb.findIndex(j => /Γνώμη/.test(j)); if(ss.length < 2 || jb.length !== ss.length || k < 0) return false;
-    items.push({kind:"mcq", label:tag(i) + "Ποια πρόταση λέει καθαρά τη γνώμη του συγγραφέα;", opts:ss.map((x, j) => ({text:x, ok:j === k}))}); return true; };
-  const openQ = () => { if(t.openings.length) items.push({kind:"mcq", label:essay ? "Ποια είναι καλή εισαγωγή;" : "Πώς ξεκινάς;", opts:shuffle(t.openings), save:"opening"}); };
-  const closeQ = () => { if(t.closings.length) items.push({kind:"mcq", label:essay ? "Ποιος είναι καλός επίλογος;" : "Πώς τελειώνεις;", opts:shuffle(t.closings), save:"closing"}); };
-  if(n === 1){ openQ(); tagQ(0) || oddQ(0); closeQ(); }
-  let mainK = 0;
-  if(n >= 2) ps.forEach((p, i) => {
-    if(i === 0){ roleQ(i); openQ(); return; }
-    if(i === n - 1){ opinionQ(i) || roleQ(i); closeQ(); return; }
-    topicQ(i) || roleQ(i);
-    if(mainK++ % 2) oddQ(i) || tagQ(i); else tagQ(i) || oddQ(i);
+  const SS = ps.map(sentencesOf), about = st.map(x => String(x.job || x.role || "").trim());
+  // build each paragraph (in mixed order, so the order of the paragraphs is a real task at the end)
+  shuffle(ps.map((p, i) => i)).forEach(i => {
+    const own = SS[i]; if(!own.length || own.join(" ").split(/\s+/).length < 6) return;   // not for “Dear Tom,” or “Love, Maria”
+    const dupAbout = about.filter(a => a === about[i]).length > 1 || !about[i];
+    const pool = [st[i].odd, ...shuffle(st.map((x, k) => k !== i ? x.odd : "")), ...shuffle(SS.flatMap((x, k) => k !== i ? x : []))]
+      .map(x => String(x || "").trim()).filter((x, k, a) => x && !own.includes(x) && a.indexOf(x) === k);
+    const extra = pool.slice(0, Math.max(2, 10 - own.length));
+    if(!extra.length) return;
+    items.push({kind:"build", label:"", about:dupAbout ? "η ιδέα της πρώτης πρότασης" : about[i], sents:own, extra, fixed:dupAbout});
   });
-  runQueue("Οι παράγραφοι", "Ένα καλό κείμενο έχει παραγράφους με σειρά: αρχή, κύριο μέρος, τέλος. Κάθε παράγραφος έχει μία δουλειά και κάθε πρόταση έναν ρόλο.", items, finishStep);
+  if(n >= 2) items.push({kind:"order", label:"Τώρα βάλε τις παραγράφους του κειμένου στη σωστή σειρά.", items:ps, long:true, blind:true});
+  if(t.openings.length) items.push({kind:"mcq", label:essay ? "Ποια είναι καλή εισαγωγή;" : "Πώς ξεκινάς;", opts:shuffle(t.openings), save:"opening"});
+  if(t.closings.length) items.push({kind:"mcq", label:essay ? "Ποιος είναι καλός επίλογος;" : "Πώς τελειώνεις;", opts:shuffle(t.closings), save:"closing"});
+  runQueue("Οι παράγραφοι", "Ας φτιάξουμε τις παραγράφους του κειμένου, μία μία. Για κάθε παράγραφο διάλεξε τις προτάσεις που ταιριάζουν και βάλ’ τες σε σειρά.", items, finishStep);
 }
 
-/* step 4: developing ideas: jumbled sentences of the main paragraphs, then the word tiles */
-function stepIdeas(){
-  const t = P.task, ps = paragraphsOf(t), st = structureOf(t), items = [];
-  const body = ps.map((p, i) => ({p, i, ss:sentencesOf(p)})).filter(x => (ps.length < 3 || (x.i > 0 && x.i < ps.length - 1)) && x.ss.length >= 3)
-    .sort((a, b) => b.ss.length - a.ss.length).slice(0, 2).sort((a, b) => a.i - b.i);
-  body.forEach(x => items.push({kind:"order", label:"«" + st[x.i].role + "»: βάλε τις προτάσεις στη σωστή σειρά. Πρώτα η κύρια ιδέα, μετά ο λόγος, το παράδειγμα, το αποτέλεσμα.", items:x.ss.slice(0, 5)}));
-  const tiles = acc2 => finishStep(items.length ? (lastA + acc2) / 2 : acc2);
-  let lastA = 1;
-  if(!items.length) return stepBuild(tiles);
-  runQueue("Ανάπτυξη ιδεών", "Μια καλή παράγραφος αναπτύσσει την ιδέα της βήμα βήμα.", items, a => { lastA = a; stepBuild(tiles); });
-}
+/* step 4: developing ideas: one key sentence per point from word tiles (the sentence order is now in step 3) */
+function stepIdeas(){ stepBuild(finishStep); }
 
 /* step 6: the model essay for the notebook (it can be opened again any time from the list) */
 function stepModel(){
@@ -2079,7 +2062,40 @@ function orderItem(it, title, help, count, cb){
     if(!bad.size){ solved = true; sfx(true); fb(wrongs ? "✅ Σωστά!" : "✅ Μπράβο! Σωστά με την πρώτη!", "ok"); draw(); $("clr").hidden = true; $("chk").textContent = "Συνέχεια →"; $("chk").classList.add("ok"); return; }
     wrongs++; sfx(false);
     if(wrongs >= 3){ solved = true; chosen = it.items.map((t, i) => pool.find(x => x.i === i)); draw(); fb("Δες τη σωστή σειρά και θυμήσου την!", "bad"); $("clr").hidden = true; $("chk").textContent = "Συνέχεια →"; return; }
+    if(it.blind){ draw(); return fb((wrongs === 1 ? "Η σειρά δεν είναι ακόμα σωστή. " : "Ακόμα όχι. ") + "Ξαναδιάβασε τις παραγράφους: πώς ξεκινά το κείμενο, τι λέει μετά και πώς τελειώνει; Πάτα μια παράγραφο για να τη βγάλεις.", "bad"); }
     draw(bad); fb(bad.size === 1 ? "Ένα δεν είναι στη σωστή θέση (κόκκινο). Πάτα το για να το βγάλεις." : bad.size + " δεν είναι στη σωστή θέση (κόκκινα). Πάτα τα για να τα βγάλεις.", "bad");
+  };
+}
+
+/* build a paragraph: choose its sentences from a list (some do not belong) and put them in order */
+function buildItem(it, title, help, count, cb){
+  const n = it.sents.length, fixed = it.fixed ? 1 : 0;
+  const bank = shuffle(it.sents.slice(fixed).map((t, i) => ({t, i:i + fixed})).concat(it.extra.map((t, j) => ({t, i:-1 - j}))));
+  let chosen = fixed ? [{t:it.sents[0], i:0, lock:true}] : [], wrongs = 0, solved = false;
+  stage().innerHTML = head(title, help) + count + `<div class="pabout"><span>Η παράγραφος θα μιλάει για:</span><b>${esc(it.about)}</b></div>
+    <p class="qlabel">${n - fixed === 1 ? `Διάλεξε τη <b>1</b> πρόταση που ταιριάζει.` : `Διάλεξε τις <b>${n - fixed}</b> προτάσεις που ταιριάζουν${fixed ? " (η πρώτη είναι ήδη στη θέση της)" : ""} και βάλ’ τες στη σωστή σειρά.`}</p>
+    <p class="muted" style="margin:0">Προσοχή: κάποιες προτάσεις δεν ανήκουν σε αυτή την παράγραφο. Πάτα ξανά μια πρόταση για να τη βγάλεις.</p>
+    <div class="ordl" id="ordl"></div><div class="ordp" id="ordp"></div>
+    <p class="fb" aria-live="polite"></p>
+    <div class="nav start"><button class="go" id="chk" type="button">Έλεγχος</button><button class="btn" id="clr" type="button">Καθάρισμα</button></div>`;
+  const draw = () => {
+    $("ordl").innerHTML = chosen.length ? chosen.map((x, k) => `<button type="button" class="ordc on${solved ? " good" : ""}${x.lock ? " lock" : ""}" data-k="${k}" lang="${P.lang}"><b>${k + 1}</b><span>${esc(x.t)}</span></button>`).join("") : `<p class="ph">Πάτα παρακάτω τις προτάσεις με τη σωστή σειρά.</p>`;
+    $("ordp").innerHTML = solved ? "" : bank.filter(x => !chosen.includes(x)).map(x => `<button type="button" class="ordc" data-i="${x.i}" lang="${P.lang}"><span>${esc(x.t)}</span></button>`).join("");
+    $("ordl").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { if(solved || chosen[+b.dataset.k].lock) return; chosen.splice(+b.dataset.k, 1); fb(""); draw(); });
+    $("ordp").querySelectorAll("[data-i]").forEach(b => b.onclick = () => { if(solved) return; chosen.push(bank.find(x => x.i === +b.dataset.i)); fb(""); draw(); });
+  };
+  draw();
+  const end = msg => { solved = true; draw(); $("clr").hidden = true; $("chk").textContent = "Συνέχεια →"; if(msg) fb(msg[0], msg[1]); };
+  $("clr").onclick = () => { if(solved) return; chosen = chosen.filter(x => x.lock); fb(""); draw(); };
+  $("chk").onclick = () => {
+    if(solved) return cb(wrongs === 0 ? 1 : wrongs === 1 ? .5 : 0);
+    if(chosen.length !== n) return fb(n === 1 ? (chosen.length ? "Η παράγραφος έχει μόνο 1 πρόταση. Κράτησε μία." : "Διάλεξε μία πρόταση.") : chosen.length < n ? "Η παράγραφος έχει " + n + " προτάσεις. Διάλεξε κι άλλες." : "Η παράγραφος έχει μόνο " + n + " προτάσεις. Βγάλε μερικές.", "bad");
+    const foreign = chosen.some(x => x.i < 0), ordered = chosen.every((x, k) => x.i === k);
+    if(ordered){ $("chk").classList.add("ok"); sfx(true); return end([wrongs ? "✅ Σωστά! Αυτή είναι η παράγραφος." : "✅ Μπράβο! Σωστά με την πρώτη!", "ok"]); }
+    wrongs++; sfx(false);
+    if(wrongs >= 3){ chosen = it.sents.map((t, i) => i < fixed ? chosen[0] : bank.find(x => x.i === i)); return end(["Δες πώς είναι η παράγραφος και θυμήσου την!", "bad"]); }
+    fb(foreign && n === 1 ? "Αυτή η πρόταση δεν ταιριάζει. Ποια μιλάει για «" + it.about + "»;" : foreign ? "Κάποια πρόταση δεν ανήκει σε αυτή την παράγραφο. Ξαναδιάβασε: μιλάνε όλες για «" + it.about + "»;"
+      : n === 1 ? "Ξαναδιάβασε." : "Οι προτάσεις είναι σωστές! Η σειρά όμως όχι ακόμα. Τι λες πρώτα; Ποια πρόταση εξηγεί; Ποια δίνει παράδειγμα ή αποτέλεσμα;", "bad");
   };
 }
 
@@ -2105,6 +2121,7 @@ function runQueue(title, help, items, done){
       return;
     }
     if(it.kind === "match") return matchItem(it, title, help, count, c => { got += c; next(); });
+    if(it.kind === "build") return buildItem(it, title, help, count, c => { got += c; next(); });
     if(it.kind === "order") return orderItem(it, title, help, count, c => { got += c; next(); });
     if(it.kind === "cloze") return clozeItem(it, title, help, count, c => { got += c; next(); });
     if(it.kind === "tag") return tagItem(it, title, help, count, c => { got += c; next(); });
