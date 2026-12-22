@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html><head><!-- frame-runtime --><!-- /frame-runtime --><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<html data-theme="light" data-viewer-font="anthropic" style="color-scheme: light;"><head><!-- frame-runtime --><!-- /frame-runtime --><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>SKooL Writing Builder</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1110,7 +1110,7 @@ Reply with JSON only, in this shape:
 "closings": [exactly 3 items, same shape] (one good closing, without the student's name; two wrong),
 "model": "a model answer in ${lang} that covers all the points in order, uses the style of the frames, the linking words and the good opening and closing, and has ${words} words. Put a blank line between paragraphs. Students will copy it into their notebook as a model, so it must be correct and clear. Each main paragraph has 3-5 sentences in a clear order: topic sentence, then reason, example, result.",
 "modelGreek": "Greek translation of the model answer",
-"structure": [one item per paragraph of the model answer, in the same order: {"role": "short Greek name of the paragraph (essays/articles: Εισαγωγή, 1ο κύριο θέμα, 2ο κύριο θέμα…, Επίλογος; letters/emails: Αρχή, Κύριο μέρος, Τέλος)", "job": "what this paragraph is about, in one short simple Greek sentence that names its idea (e.g. «Ένα πλεονέκτημα του διαβάσματος μόνος: η συγκέντρωση.»), different for every paragraph, without copying words from its sentences; students see it and must find the paragraph's sentences", "topic": the 0-based number of the paragraph's topic sentence (usually 0), "jobs": [one label for EACH sentence of the paragraph (a sentence ends with . ! or ?), in order, chosen from: Θέμα, Ερώτηση, Κύρια ιδέα, Εξήγηση, Παράδειγμα, Αντίθεση, Αποτέλεσμα, Γνώμη, Σύνοψη, Χαιρετισμός, Αποχαιρετισμός], "odd": "ONLY for the main paragraphs (not the first or the last): one sentence in ${lang} on the same general topic that does NOT belong in this paragraph because it is about another idea; same level and length as the others; empty string for the first and last paragraph"}],
+"structure": [one item per paragraph of the model answer, in the same order (in letters and emails the greeting, e.g. "Hi Alex,", is the first line of the first paragraph and the sign-off and name, e.g. "Write soon, Nick", are the last lines of the last paragraph, with no blank line between them, so the number of items is exactly the number of paragraphs): {"role": "short Greek name of the paragraph (essays/articles: Εισαγωγή, 1ο κύριο θέμα, 2ο κύριο θέμα…, Επίλογος; letters/emails: Αρχή, Κύριο μέρος, Τέλος)", "job": "what this paragraph is about, in one short simple Greek sentence that names its idea (e.g. «Ένα πλεονέκτημα του διαβάσματος μόνος: η συγκέντρωση.»), different for every paragraph, without copying words from its sentences; students see it and must find the paragraph's sentences", "topic": the 0-based number of the paragraph's topic sentence (usually 0), "jobs": [one label for EACH sentence of the paragraph (a sentence ends with . ! or ?), in order, chosen from: Θέμα, Ερώτηση, Κύρια ιδέα, Εξήγηση, Παράδειγμα, Αντίθεση, Αποτέλεσμα, Γνώμη, Σύνοψη, Χαιρετισμός, Αποχαιρετισμός], "odd": "ONLY for the main paragraphs (not the first or the last): one sentence in ${lang} on the same general topic that does NOT belong in this paragraph because it is about another idea; same level and length as the others; empty string for the first and last paragraph"}],
 "toolkit": {
   "words": [8-10 items {"en": "a useful word or chunk (collocation) for THIS task, exactly as students should write it", "gr": "Greek meaning"}],
   "gaps": [4 items {"text": "a sentence with ___ for one missing word (from the words or a key form)", "options": [3 options], "answer": "the only correct option", "greek": "Greek translation of the full sentence"}],
@@ -1964,7 +1964,15 @@ function paragraphsOf(t){
   let ps = m.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
   if(ps.length < 2) ps = m.split(/\n/).map(x => x.trim()).filter(Boolean);
   const out = [];
-  ps.forEach(p => { if(out.length >= 2 && p.split(/\s+/).length <= 3) out[out.length - 1] += "\n" + p; else out.push(p); });   // a signature joins the ending
+  const wc = p => p.split(/\s+/).length;
+  ps.forEach(p => { if(out.length >= 2 && wc(p) <= 3) out[out.length - 1] += "\n" + p; else out.push(p); });   // a signature joins the ending
+  if(out.length > 2 && wc(out[0]) <= 3) out.splice(0, 2, out[0] + "\n" + out[1]);   // “Hi Alex,” joins the first paragraph
+  // the plan (structure) says how many paragraphs there are: join the shortest ones to their neighbour until they match
+  const want = Array.isArray(t.structure) ? t.structure.length : 0;
+  while(want >= 1 && out.length > want){
+    let k = 0; out.forEach((p, i) => { if(wc(p) < wc(out[k])) k = i; });
+    if(k === 0) out.splice(0, 2, out[0] + "\n" + out[1]); else out.splice(k - 1, 2, out[k - 1] + "\n" + out[k]);
+  }
   return out;
 }
 const sentencesOf = p => (p.replace(/\n/g, " ").match(/[^.!?]+[.!?]+["”’)]*|[^.!?]+$/g) || []).map(s => s.trim()).filter(Boolean);
