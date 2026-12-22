@@ -174,6 +174,23 @@ button{cursor:pointer}
 .qlabel{margin:0;color:var(--accent);font-size:1.05rem}
 .qtext{margin:0;font-size:clamp(1.3rem,3vw,1.8rem);line-height:1.3}
 .qtext .gap{display:inline-block;min-width:4.5rem;border-bottom:4px solid var(--accent);text-align:center;color:var(--accent)}
+.cloze{font-size:clamp(1.1rem,2.6vw,1.35rem);line-height:1.75;background:var(--surface);border-radius:16px;padding:.9rem 1rem;margin:0}
+.cloze .cg{display:inline-block;min-width:4.2rem;padding:0 .35rem;border-bottom:3px solid var(--track);text-align:center;color:var(--muted);border-radius:6px 6px 0 0}
+.cloze .cg.now{border-bottom-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.cloze .cg.done{border-bottom-color:var(--ok);color:var(--ok);font-weight:700}
+.cbank{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
+.cbank .opt{width:auto}
+.cbank .opt.used{visibility:hidden}
+.join2{display:grid;gap:.3rem;margin:0}
+.tags{display:grid;gap:.6rem}
+.tagrow{background:var(--bg);border-radius:14px;padding:.6rem .75rem;border:3px solid transparent}
+.tagrow p{margin:0 0 .4rem;font-size:clamp(1.02rem,2.4vw,1.2rem)}
+.tagrow.bad{border-color:var(--bad)} .tagrow.good{border-color:var(--ok)}
+.tagopts{display:flex;flex-wrap:wrap;gap:.35rem}
+.tg{font:inherit;font-size:.92rem;padding:.3rem .6rem;border-radius:999px;border:2px solid var(--track);background:var(--surface);color:var(--ink)}
+.tg[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.join2 span{background:var(--bg);border-left:5px solid var(--accent);border-radius:10px;padding:.45rem .7rem;font-size:clamp(1.05rem,2.5vw,1.25rem)}
+.join2 span+span::before{content:"+ ";color:var(--accent);font-weight:700}
 .opts{display:grid;gap:.5rem}
 .opts.row{grid-template-columns:repeat(auto-fit,minmax(8rem,1fr))}
 .opt{text-align:left;font-size:clamp(1.05rem,2.4vw,1.3rem);padding:.7rem .9rem;border-radius:14px;border:3px solid var(--track);background:var(--surface);color:var(--ink)}
@@ -397,6 +414,11 @@ details.plan p{margin:.4rem 0 0;white-space:pre-line;font-weight:400;font-size:1
 .liblist .vers.chs button{font-size:1.1rem;padding:.7rem 1rem}
 .vgrp{display:inline-flex;gap:.2rem}
 .liblist .vers .vnb,.liblist .vers .vmodel{background:var(--tile-edge);color:#fff}
+.liblist .vers .vmodel.ok{background:var(--ok)}
+.vmodel.ok .nbok{background:#fff;border-radius:6px;padding:2px;margin-right:.2rem}
+.nbok{vertical-align:-.2em;flex:none}
+.nbsent{display:inline-flex;align-items:center;gap:.25rem;color:var(--ok);font-weight:700;white-space:nowrap}
+.nblegend{margin:.3rem 0 0;font-size:.9rem;display:flex;align-items:center;gap:.35rem}
 .liblist .vers .vdone{background:var(--ok);color:#fff}
 .liblist .vers .vre{background:var(--surface);color:var(--accent);border:2px solid var(--accent);padding:.3rem .55rem}
 .nbt input{font-size:.95rem;padding:.25rem .4rem;border-radius:8px;border:2px solid var(--track);background:var(--bg);color:var(--ink);width:6rem}
@@ -756,8 +778,27 @@ const EXAMPLE_ESSAY = {
     {text:"Write back soon!", ok:false, why:"Αυτό ταιριάζει σε email, όχι σε έκθεση."},
     {text:"To sum up, I agree and I disagree.", ok:false, why:"Ο επίλογος πρέπει να δείχνει καθαρά τη γνώμη σου."},
     {text:"In conclusion, although group study has its benefits, I believe that studying alone is more effective.", ok:true}],
-  structure:[{role:"Εισαγωγή", job:"Παρουσιάζεις το θέμα και ρωτάς ποιο είναι καλύτερο.", topic:0}, {role:"1ο κύριο θέμα", job:"Ένα πλεονέκτημα του διαβάσματος μόνος: η συγκέντρωση.", topic:0},
-    {role:"2ο κύριο θέμα", job:"Η άλλη άποψη: τα οφέλη της ομάδας.", topic:0}, {role:"3ο κύριο θέμα", job:"Η δική σου ιδέα: ο χρόνος.", topic:0}, {role:"Επίλογος", job:"Συνοψίζεις και λες καθαρά τη γνώμη σου.", topic:0}],
+  structure:[{role:"Εισαγωγή", job:"Παρουσιάζεις το θέμα και ρωτάς ποιο είναι καλύτερο.", topic:0, jobs:["Θέμα", "Ερώτηση"]},
+    {role:"1ο κύριο θέμα", job:"Ένα πλεονέκτημα του διαβάσματος μόνος: η συγκέντρωση.", topic:0, jobs:["Κύρια ιδέα", "Εξήγηση", "Αντίθεση"], odd:"Many schools now have new computer rooms."},
+    {role:"2ο κύριο θέμα", job:"Η άλλη άποψη: τα οφέλη της ομάδας.", topic:0, jobs:["Κύρια ιδέα", "Εξήγηση", "Αποτέλεσμα"], odd:"Exams usually take place in June."},
+    {role:"3ο κύριο θέμα", job:"Η δική σου ιδέα: ο χρόνος.", topic:0, jobs:["Κύρια ιδέα", "Εξήγηση"], odd:"Libraries are often closed on Sundays."},
+    {role:"Επίλογος", job:"Συνοψίζεις και λες καθαρά τη γνώμη σου.", topic:0, jobs:["Γνώμη"]}],
+  joins:[
+    {para:0, a:"Nowadays, students have many different ways to study.", b:"Each has its advantages.", options:[{text:"Nowadays, students have many different ways to study, and each has its advantages.", ok:true},
+      {text:"Nowadays, students have many different ways to study, because each has its advantages.", ok:false, why:"Το because δείχνει αιτία· εδώ προσθέτουμε μια ιδέα: and."},
+      {text:"Nowadays, students have many different ways to study, each has its advantages.", ok:false, why:"Δύο προτάσεις δεν ενώνονται μόνο με κόμμα: χρειάζεται and."}]},
+    {para:1, a:"In a group, on the other hand, it is easy to get distracted.", b:"People often start talking about other things.", options:[{text:"In a group, on the other hand, it is easy to get distracted because people often start talking about other things.", ok:true},
+      {text:"In a group, on the other hand, it is easy to get distracted, so people often start talking about other things.", ok:false, why:"Το so δείχνει αποτέλεσμα· εδώ λέμε την αιτία: because."},
+      {text:"In a group, on the other hand, it is easy to get distracted although people often start talking about other things.", ok:false, why:"Το although δείχνει αντίθεση· εδώ χρειάζεται αιτία: because."}]},
+    {para:2, a:"Students can share ideas.", b:"They can explain things to each other.", options:[{text:"Students can share ideas and explain things to each other.", ok:true},
+      {text:"Students can share ideas. However explain things to each other.", ok:false, why:"Το However δείχνει αντίθεση· εδώ προσθέτουμε κάτι: and."},
+      {text:"Students can share ideas, but explain things to each other.", ok:false, why:"Το but δείχνει αντίθεση· εδώ οι δύο ιδέες πάνε μαζί: and."}]},
+    {para:3, a:"When you study alone, you can organise your own timetable and avoid wasting time.", b:"Group meetings often take longer than planned.", options:[{text:"When you study alone, you can organise your own timetable and avoid wasting time, while group meetings often take longer than planned.", ok:true},
+      {text:"When you study alone, you can organise your own timetable and avoid wasting time, so group meetings often take longer than planned.", ok:false, why:"Δεν είναι αποτέλεσμα· συγκρίνουμε δύο πράγματα: while."},
+      {text:"When you study alone, you can organise your own timetable and avoid wasting time. While group meetings often take longer than planned.", ok:false, why:"Το while ενώνει δύο προτάσεις σε μία· δεν ξεκινάει μόνο του μια νέα πρόταση."}]},
+    {para:4, a:"Group study has its benefits.", b:"I believe that studying alone is more effective because it helps me concentrate and use my time well.", options:[{text:"In conclusion, although group study has its benefits, I believe that studying alone is more effective because it helps me concentrate and use my time well.", ok:true},
+      {text:"In conclusion, although group study has its benefits, but I believe that studying alone is more effective because it helps me concentrate and use my time well.", ok:false, why:"Με although δεν βάζουμε και but: ένα από τα δύο."},
+      {text:"In conclusion, group study has its benefits, however I believe that studying alone is more effective because it helps me concentrate and use my time well.", ok:false, why:"Το however δεν ενώνει δύο προτάσεις με κόμμα: χρειάζεται although ή τελεία."}]}],
   model:"Nowadays, students have many different ways to study, and each has its advantages. But is studying alone really better than studying in a group?\n\nFirstly, when you study alone, you can concentrate much better. There is no one to chat with, so you can focus on difficult topics and work at your own pace. In a group, on the other hand, it is easy to get distracted because people often start talking about other things.\n\nHowever, studying in a group also has benefits. Students can share ideas and explain things to each other. Explaining ideas to others helps you understand them better, and a friend may see a topic in a new way.\n\nAnother point to consider is time. When you study alone, you can organise your own timetable and avoid wasting time, while group meetings often take longer than planned.\n\nIn conclusion, although group study has its benefits, I believe that studying alone is more effective because it helps me concentrate and use my time well.",
   modelGreek:"Σήμερα οι μαθητές έχουν πολλούς διαφορετικούς τρόπους να διαβάζουν και ο καθένας έχει τα πλεονεκτήματά του. Είναι όμως πράγματι καλύτερο το διάβασμα μόνος σου από το διάβασμα σε ομάδα;\n\nΠρώτον, όταν διαβάζεις μόνος σου, μπορείς να συγκεντρωθείς πολύ καλύτερα. Δεν υπάρχει κανείς να κουβεντιάσεις, οπότε μπορείς να επικεντρωθείς στα δύσκολα θέματα και να δουλέψεις με τον δικό σου ρυθμό. Σε μια ομάδα, από την άλλη, είναι εύκολο να αποσπαστεί η προσοχή σου, επειδή συχνά οι άλλοι αρχίζουν να μιλούν για άλλα πράγματα.\n\nΩστόσο, το διάβασμα σε ομάδα έχει κι αυτό οφέλη. Οι μαθητές μπορούν να μοιράζονται ιδέες και να εξηγούν πράγματα ο ένας στον άλλον. Όταν εξηγείς ιδέες σε άλλους, τις καταλαβαίνεις καλύτερα, και ένας φίλος μπορεί να δει ένα θέμα με καινούριο τρόπο.\n\nΈνα ακόμη σημείο είναι ο χρόνος. Όταν διαβάζεις μόνος σου, μπορείς να οργανώσεις το δικό σου πρόγραμμα και να μη χάνεις χρόνο, ενώ οι συναντήσεις της ομάδας συχνά κρατούν περισσότερο απ’ ό,τι σχεδιάστηκε.\n\nΣυμπερασματικά, αν και το διάβασμα σε ομάδα έχει τα οφέλη του, πιστεύω ότι το διάβασμα μόνος σου είναι πιο αποτελεσματικό, γιατί με βοηθά να συγκεντρώνομαι και να χρησιμοποιώ σωστά τον χρόνο μου."
 };
@@ -1060,13 +1101,12 @@ Reply with JSON only, in this shape:
    "build": {"answer": [the tiles of ONE model sentence for this point, one word per tile, ${junior ? "4-8" : "6-12"} tiles, punctuation not included], "extra": [exactly 2 single-word trap tiles: typical mistakes of Greek learners (wrong verb form, missing -s, wrong pronoun, wrong preposition)], "full": "the model sentence with capital letter and punctuation", "greek": "Greek translation"}}
 ],
 "distractors": [exactly 2 items {"icon": "one emoji", "text": "something on the same topic that the task does NOT ask for, written like the points", "greek": "Greek translation"}],
-"stretch": [exactly 2 items {"base": "a short sentence about the topic", "options": [3 longer versions of it: exactly one is correct {"text": "", "ok": true}, the other two have ONE typical mistake each {"text": "", "ok": false, "why": "very short explanation in Greek"}]}],
-"linkers": [exactly 3 items {"text": "a sentence with ___ where the linking word goes", "options": [3 linking words from: ${links}], "answer": "the only correct option", "greek": "Greek translation of the complete sentence"}],
+"joins": [one item for EACH paragraph of the model answer (the same number of items as paragraphs), in order: {"para": the 0-based number of the paragraph, "a": a short complete sentence made from the first part of ONE sentence of that paragraph that has a linking word (and, but, because, so, although, however, which, while…), "b": a short complete sentence made from its second part, "options": [3 items: the model answer's sentence EXACTLY as it is written in the model answer {"text": "", "ok": true}, and two wrong versions with ONE typical cohesion mistake each (a linking word from ${links} with the wrong meaning, "However" used like "but" without a full stop, "Although … but", two sentences joined only with a comma, a missing or wrong comma) {"text": "", "ok": false, "why": "very short explanation in Greek"}]}],
 "openings": [exactly 3 items {"text": "", "ok": true|false, "why": "short Greek explanation, only for wrong ones"}] (one good opening for this text type, two wrong: e.g. too formal, or a closing),
 "closings": [exactly 3 items, same shape] (one good closing, without the student's name; two wrong),
 "model": "a model answer in ${lang} that covers all the points in order, uses the style of the frames, the linking words and the good opening and closing, and has ${words} words. Put a blank line between paragraphs. Students will copy it into their notebook as a model, so it must be correct and clear. Each main paragraph has 3-5 sentences in a clear order: topic sentence, then reason, example, result.",
 "modelGreek": "Greek translation of the model answer",
-"structure": [one item per paragraph of the model answer, in the same order: {"role": "short Greek name of the paragraph (essays/articles: Εισαγωγή, 1ο κύριο θέμα, 2ο κύριο θέμα…, Επίλογος; letters/emails: Αρχή, Κύριο μέρος, Τέλος)", "job": "what this paragraph does, in one short simple Greek sentence", "topic": the 0-based number of the paragraph's topic sentence (usually 0)}],
+"structure": [one item per paragraph of the model answer, in the same order: {"role": "short Greek name of the paragraph (essays/articles: Εισαγωγή, 1ο κύριο θέμα, 2ο κύριο θέμα…, Επίλογος; letters/emails: Αρχή, Κύριο μέρος, Τέλος)", "job": "what this paragraph does, in one short simple Greek sentence", "topic": the 0-based number of the paragraph's topic sentence (usually 0), "jobs": [one label for EACH sentence of the paragraph (a sentence ends with . ! or ?), in order, chosen from: Θέμα, Ερώτηση, Κύρια ιδέα, Εξήγηση, Παράδειγμα, Αντίθεση, Αποτέλεσμα, Γνώμη, Σύνοψη, Χαιρετισμός, Αποχαιρετισμός], "odd": "ONLY for the main paragraphs (not the first or the last): one sentence in ${lang} on the same general topic that does NOT belong in this paragraph because it is about another idea; same level and length as the others; empty string for the first and last paragraph"}],
 "toolkit": {
   "words": [8-10 items {"en": "a useful word or chunk (collocation) for THIS task, exactly as students should write it", "gr": "Greek meaning"}],
   "gaps": [4 items {"text": "a sentence with ___ for one missing word (from the words or a key form)", "options": [3 options], "answer": "the only correct option", "greek": "Greek translation of the full sentence"}],
@@ -1120,10 +1160,11 @@ function cleanTask(raw){
     toolkit:cleanToolkit(raw.toolkit),
     distractors:A(raw.distractors).map(d => ({icon:S(d.icon) || "✏️", text:S(d.text), greek:S(d.greek)})).filter(d => d.text).slice(0, 3),
     stretch:A(raw.stretch).map(s => ({base:S(s.base), options:okSet(s.options)})).filter(s => s.options),
+    joins:A(raw.joins).map(j => ({para:Number.isInteger(+(j && j.para)) && String(j.para) !== "" ? +j.para : null, a:S(j && j.a), b:S(j && j.b), options:okSet(j && j.options)})).filter(j => j.a && j.b && j.options),
     linkers:A(raw.linkers).map(l => ({text:S(l.text), options:A(l.options).map(S).filter(Boolean), answer:S(l.answer), greek:S(l.greek)})).filter(l => l.text.includes("___") && l.options.includes(l.answer)),
     openings:okSet(raw.openings) || [], closings:okSet(raw.closings) || [],
     model:S(raw.model), modelGreek:S(raw.modelGreek),
-    structure:A(raw.structure).map(x => ({role:S(x && x.role), job:S(x && x.job), topic:Number.isInteger(+(x && x.topic)) ? +x.topic : 0})).filter(x => x.role)
+    structure:A(raw.structure).map(x => ({role:S(x && x.role), job:S(x && x.job), topic:Number.isInteger(+(x && x.topic)) ? +x.topic : 0, jobs:A(x && x.jobs).map(S).filter(Boolean), odd:S(x && x.odd)})).filter(x => x.role)
   };
 }
 let creating = false;
@@ -1185,7 +1226,7 @@ const fmtF = (ty, v) => {
   if(ty === "lines") return (v || []).join("\n");
   if(ty === "opts") return (v || []).map(o => (o.ok ? "✓ " : "✗ ") + o.text + (o.why ? " | " + o.why : "")).join("\n");
   if(ty === "frames") return (v || []).map(f => f.before + " … " + f.after + " | " + (f.options || []).join("; ")).join("\n");
-  if(ty === "pos") return String((+v || 0) + 1);
+  if(ty === "pos") return v == null || v === "" ? "" : String((+v || 0) + 1);
   if(ty === "ro") return v == null ? "" : String(v);
   return v == null ? "" : String(v);
 };
@@ -1203,11 +1244,11 @@ const parseF = (ty, s) => {
 // st = the student step a part belongs to (-1 = basics); regen = what "✨ New ideas" rewrites; what = how Claude is told about it
 const ED_STEPS = [
   {st:-1, h:"The task", about:"What students read and the name they see."},
-  {st:0, h:"Step 1 · 🧰 Words and grammar", about:"Students learn the words and grammar first: match words, fill gaps, a grammar rule with questions, find the mistake, sort useful phrases."},
-  {st:1, h:"Step 2 · 👀 Understand the task", about:"Students tap the things the task asks for. The traps are things it does NOT ask for."},
-  {st:2, h:"Step 3 · 🧱 Paragraphs", about:"Made from the model essay (step 6): students put its paragraphs in order, say what each paragraph does, and find the topic sentence of the main paragraphs."},
-  {st:3, h:"Step 4 · 🧩 Developing ideas", about:"Students put the sentences of the main paragraphs of the model essay in order, then build one key sentence per point from word tiles."},
-  {st:4, h:"Step 5 · 🔗 Linking", about:"Students choose the correct longer sentence, the right linking word, and a good opening and ending."},
+  {st:0, h:"Step 1 · 🧰 Words and grammar · 5 points", about:"Students learn the words and grammar first: match words, fill gaps, a grammar rule with questions, find the mistake, sort useful phrases."},
+  {st:1, h:"Step 2 · 👀 Understand the task · 1 point", about:"Students tap the things the task asks for. The traps are things it does NOT ask for."},
+  {st:2, h:"Step 3 · 🧱 Paragraphs · 4 points", about:"All the paragraphs of the model essay (step 6), one by one: the order of the paragraphs; the introduction: what it does and a good opening; each main paragraph: its topic sentence, then what each sentence does or which sentence does not belong; the ending: the writer's opinion and a good ending."},
+  {st:3, h:"Step 4 · 🧩 Developing ideas · 4 points", about:"Students put the sentences of the main paragraphs of the model essay in order, then build one key sentence per point from word tiles."},
+  {st:4, h:"Step 5 · 🔗 Linking · 6 points", about:"The sentences of every paragraph of the model essay, one paragraph after the other: join two sentences the way the model essay does, then put the paragraph's linking words back (made automatically from the model essay)."},
   {st:5, h:"Step 6 · 📒 Model essay", about:"The mark from steps 1-5 appears, then the model essay students copy into their notebook. It is also the source of steps 3 and 4."}
 ];
 const ED = [
@@ -1222,10 +1263,11 @@ const ED = [
   {st:0, h:"Useful phrases", list:"toolkit.phrases", item:[["name", "Group (Greek), e.g. Γνώμη"], ["items", "Phrases, one per line", "lines"]], regen:["toolkit.phrases"], what:"the useful phrases, in 3-4 groups"},
   {st:1, h:"What students must write about", list:"points", item:[["icon", "Emoji"], ["text", "Point, as in the task"], ["greek", "Greek"]], regen:["points", "distractors"], what:"the points the task asks for and the traps (keep every point that is in the task)"},
   {st:1, h:"Traps: things the task does NOT ask", list:"distractors", item:[["icon", "Emoji"], ["text", "Text"], ["greek", "Greek"]], regen:["distractors"], what:"the 2 traps: things on the same topic that the task does NOT ask for"},
-  {st:2, h:"Paragraphs of the model essay", list:"structure", item:[["role", "Name (Greek), e.g. Εισαγωγή"], ["job", "What the paragraph does (Greek)"], ["topic", "Topic sentence: number of the sentence (0 = none)", "pos"]], regen:["structure"], what:"the paragraph names and jobs (one per paragraph of the current model essay; do not change the model essay)"},
+  {st:2, h:"Paragraphs of the model essay", list:"structure", item:[["role", "Name (Greek), e.g. Εισαγωγή"], ["job", "What the paragraph does (Greek)"], ["topic", "Topic sentence: number of the sentence (0 = none)", "pos"], ["jobs", "What each sentence does (Greek), one line per sentence: Κύρια ιδέα, Εξήγηση, Παράδειγμα, Αντίθεση, Αποτέλεσμα, Γνώμη…", "lines"], ["odd", "A sentence that does NOT belong here (main paragraphs only)"]], regen:["structure"], what:"the paragraph names, jobs, topic sentences, one label per sentence (jobs) and, for the main paragraphs, one sentence that does not belong (odd): one item per paragraph of the current model essay; do not change the model essay"},
   {st:3, h:"Word tiles: one key sentence per point", list:"points", noAdd:true, item:[["text", "Point (change it in step 2)", "ro"], ["build.answer", "Sentence as tiles (spaces between words)", "tiles"], ["build.extra", "Trap tiles (comma)", "csv"], ["build.full", "The sentence"], ["build.greek", "In Greek"]], regen:["points"], what:"only the word-tile sentence (build) of each point: keep each point's text, icon and greek exactly as they are"},
-  {st:4, h:"Make the sentence longer", list:"stretch", item:[["base", "Short sentence"], ["options", "Longer versions, one per line:  ✓ correct  /  ✗ wrong | why (Greek)", "opts"]], regen:["stretch"], what:"the 2 make-it-longer questions"},
-  {st:4, h:"Linking words", list:"linkers", item:[["text", "Sentence with ___"], ["options", "Options (comma)", "csv"], ["answer", "Correct option"], ["greek", "Greek"]], regen:["linkers"], what:"the 3 linking-word sentences"},
+  {st:4, h:"Make the sentence longer (only for older tasks without joins)", list:"stretch", item:[["base", "Short sentence"], ["options", "Longer versions, one per line:  ✓ correct  /  ✗ wrong | why (Greek)", "opts"]], regen:["stretch"], what:"the 2 make-it-longer questions"},
+  {st:4, h:"Join two sentences (one per paragraph)", list:"joins", item:[["para", "Paragraph (1 = first)", "pos"], ["a", "Sentence 1"], ["b", "Sentence 2"], ["options", "Joined versions, one per line:  ✓ the sentence of the model essay  /  ✗ wrong | why (Greek)", "opts"]], regen:["joins"], what:"the join-two-sentences questions: ONE for each paragraph of the current model essay, with \"para\" = the 0-based paragraph number; a and b are two short sentences made from one sentence of that paragraph that has a linking word; the correct option is that sentence EXACTLY as in the model essay, the two wrong ones have ONE typical cohesion or punctuation mistake each, why in Greek"},
+  {st:4, h:"Linking words (only for older tasks without joins)", list:"linkers", item:[["text", "Sentence with ___"], ["options", "Options (comma)", "csv"], ["answer", "Correct option"], ["greek", "Greek"]], regen:["linkers"], what:"the 3 linking-word sentences"},
   {st:4, h:"Opening and ending", f:[["openings", "Openings:  ✓ good  /  ✗ wrong | why", "opts"], ["closings", "Endings:  ✓ good  /  ✗ wrong | why", "opts"]], regen:["openings", "closings", "openWords", "closeWords"], what:"the opening and ending questions"},
   {st:5, h:"Model essay", f:[["model", "Model essay: a blank line between paragraphs", "area"], ["modelGreek", "Model essay in Greek", "area"]], regen:["model", "modelGreek", "structure"], what:"the model essay with different ideas and examples (same task, same points, same length and level), its Greek translation and its paragraph structure"}
 ];
@@ -1241,7 +1283,7 @@ function openEditor(t){
   ED_T = JSON.parse(JSON.stringify(t)); edDirty = false;
   if(!ED_T.toolkit) ED_T.toolkit = {words:[], gaps:[], grammar:null, errors:[], phrases:[]};
   if(!ED_T.toolkit.grammar) ED_T.toolkit.grammar = {title:"", rule:"", items:[]};
-  ["points", "distractors", "stretch", "linkers", "openings", "closings", "openWords", "closeWords", "structure"].forEach(k => { if(!Array.isArray(ED_T[k])) ED_T[k] = []; });
+  ["points", "distractors", "stretch", "joins", "linkers", "openings", "closings", "openWords", "closeWords", "structure"].forEach(k => { if(!Array.isArray(ED_T[k])) ED_T[k] = []; });
   show("editor"); renderEditor();
 }
 function renderEditor(){
@@ -1275,6 +1317,8 @@ function edWarnings(t){
   const mc = (list, where) => (list || []).forEach((g, i) => { if(!String(g.text || "").includes("___")) w.push(where + " " + (i + 1) + ": the sentence needs ___ for the gap."); if(!(g.options || []).includes(g.answer)) w.push(where + " " + (i + 1) + ": the correct option must be one of the options."); });
   mc(t.toolkit.gaps, "Fill the gap"); mc(t.toolkit.grammar && t.toolkit.grammar.items, "Grammar question"); mc(t.linkers, "Linking word");
   t.stretch.forEach((x, i) => one(x.options, "Make it longer " + (i + 1)));
+  (t.joins || []).forEach((x, i) => one(x.options, "Join two sentences " + (i + 1)));
+  const sst = structureOf(t); paragraphsOf(t).forEach((p, i) => { const jb = (sst[i] && sst[i].jobs) || [], n = sentencesOf(p).length; if(jb.length && jb.length !== n) w.push("Paragraph " + (i + 1) + ": “What each sentence does” has " + jb.length + " lines but the paragraph has " + n + " sentences, so students skip that question."); });
   one(t.openings, "Openings"); one(t.closings, "Endings");
   const np = paragraphsOf(t).length;
   if((t.structure || []).length && t.structure.length !== np) w.push("The model essay has " + np + " paragraphs but “Paragraphs of the model essay” has " + t.structure.length + " items: make them match, or students get standard paragraph names.");
@@ -1509,9 +1553,10 @@ function drawNotebook(lvl){
     return Object.assign(g, {avg:Math.round(g.marks.reduce((a, b) => a + b, 0) / g.marks.length * 10) / 10, copied:(pr.find(p => String(p.x[9] || "").trim()) || {x:[]}).x[9] || "",
       bonus:pr.reduce((a, p) => a + (parseFloat(String(p.x[10] || "").replace(",", ".")) || 0), 0), sent:(pr.find(p => String(p.x[13] || "").trim()) || {x:[]}).x[13] || "", pr}); })
     .filter(g => !waitMode || !g.sent)
-    .sort((a, b) => Math.max(b.last, ...b.pr.map(p => dateKey(p.x[0]))) - Math.max(a.last, ...a.pr.map(p => dateKey(p.x[0]))));   // newest first
+    .sort((a, b) => b.last - a.last);   // newest finished try first (the date in “Last try”)
   drawWip(lvl);
   const t = $("nbTable");
+  if($("sentBox")) $("sentBox").innerHTML = "";
   if(!list.length){ t.innerHTML = `<tbody><tr><td class="none" style="text-align:left">${waitMode ? "✅ Nobody is waiting: every practice grade has been sent." : "No practice grades yet in " + esc(lvl) + "."}</td></tr></tbody>`; return; }
   // each step's result of the student's latest finish (Progress, exercise marks)
   const stepsOf = g => { const r = g.pr.map(p => p.x).filter(x => +x[7] >= 5 && String(x[8] || "").startsWith("[")).sort((a, b) => String(b[0]).localeCompare(String(a[0])))[0];
@@ -1521,14 +1566,23 @@ function drawNotebook(lvl){
   t.innerHTML = `<thead><tr><th class="sn">Student</th><th>Class</th><th>Task</th><th>Last try</th><th>Practice</th><th>Notebook</th><th>Grade book</th><th></th></tr></thead><tbody>${list.map((g, i) => `<tr class="${g.sent ? "sentrow" : ""}">
     <td class="sn">${esc(g.name)}</td><td>${esc(g.cls)}</td><td title="${esc(g.desc)}">${esc(g.task)}</td><td>${g.last ? new Date(g.last).toISOString().slice(0, 10).split("-").reverse().join("/") : ""}</td>
     <td>${f1(g.avg)}<small>${g.marks.length} ${g.marks.length === 1 ? "try" : "tries"}</small>${stepsOf(g)}</td>
-    <td>${g.copied ? "📒 " + esc(String(g.copied).split(" ")[0]) : `<span class="muted">not yet</span>`}</td>
+    <td>${g.sent ? `<span class="nbsent" title="Notebook checked, grade sent">${NB_OK}+${f1(g.bonus)}</span><small>checked ${esc(String(g.sent).split(" ")[0])}</small>` : g.copied ? "📒 " + esc(String(g.copied).split(" ")[0]) : `<span class="muted">not yet</span>`}</td>
     <td class="nbq">${g.sent ? `✔ ${f1(Math.min(20, g.avg + g.bonus))}${g.bonus ? ` <small>(+${f1(g.bonus)})</small>` : ""} <small>sent ${esc(String(g.sent).split(" ")[0])}</small> <button class="btn" type="button" data-undo="${i}" title="Take it back">↩</button>`
       : [0, 1, 2].map(n => `<button class="btn" type="button" data-send="${i}" data-pts="${n}" title="Send ${f1(Math.min(20, g.avg + n))} to the grade book">📒 +${n}</button>`).join("")}</td>
     <td><button class="btn del" type="button" data-erase="${i}" title="Erase this student’s practice for this task">🗑</button></td></tr>`).join("")}</tbody>`;
+  // the ones already sent go to their own list at the very end (kept until they are erased at the end of the year)
+  const sb = $("sentBox"), sentRows = [...t.querySelectorAll("tr.sentrow")];
+  if(sb && sentRows.length){
+    sb.innerHTML = `<h3 style="margin:.8rem 0 .2rem">📗 Sent to the grade book <small class="muted" style="font-weight:400">· newest first</small></h3><p class="muted" style="margin:0">Notebook checked and grade sent. They stay here until you erase them (🗑), e.g. at the end of the school year. ↩ takes a grade back.</p>
+      <div class="tscroll"><table class="mtable nbt" id="sentTable">${t.tHead.outerHTML}<tbody></tbody></table></div>`;
+    sentRows.forEach(r => $("sentTable").tBodies[0].appendChild(r));
+  }
+  if(!t.tBodies[0].rows.length) t.tBodies[0].innerHTML = `<tr><td class="none" colspan="8" style="text-align:left">✅ Nobody is waiting: every finished task has been sent to the grade book.</td></tr>`;
+  const qa = sel => [t, $("sentTable")].filter(Boolean).flatMap(x => [...x.querySelectorAll(sel)]);
   const today = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear(); };
   const write = async (range, values) => { const mcp = await claude.use("mcp"); await mcp.callTool("Google Sheets", "update_values", {spreadsheetId:settings.sheetId, range, values}); };
-  const lock = on => t.querySelectorAll("button").forEach(b => { b.disabled = on; });
-  t.querySelectorAll("[data-send]").forEach(b => b.onclick = async () => {
+  const lock = on => qa("button").forEach(b => { b.disabled = on; });
+  qa("[data-send]").forEach(b => b.onclick = async () => {
     const g = list[+b.dataset.send], pts = +b.dataset.pts, d = today();
     lock(true); b.textContent = "…";
     try {
@@ -1551,7 +1605,7 @@ function drawNotebook(lvl){
     } catch(e){ lock(false); b.textContent = e && e.code === "not_granted" ? "Not allowed" : "Couldn’t send"; }
   });
   // erase a student's practice for a task: all their tries (Results) and their steps and notebook record (Progress)
-  t.querySelectorAll("[data-erase]").forEach(b => b.onclick = async () => {
+  qa("[data-erase]").forEach(b => b.onclick = async () => {
     const g = list[+b.dataset.erase];
     if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "Erase " + g.marks.length + (g.marks.length === 1 ? " try?" : " tries?"); setTimeout(() => { if(b.isConnected){ b.classList.remove("armed"); b.textContent = "🗑"; } }, 4000); return; }
     lock(true); b.textContent = "…";
@@ -1564,7 +1618,7 @@ function drawNotebook(lvl){
       $("marksNote").textContent = "🗑 Erased " + g.name + " · " + g.task + " (" + g.marks.length + (g.marks.length === 1 ? " try)." : " tries).") + (g.sent ? " It is no longer in the grade book either." : "");
     } catch(e){ lock(false); b.textContent = e && e.code === "not_granted" ? "Not allowed" : "Couldn’t erase"; }
   });
-  t.querySelectorAll("[data-undo]").forEach(b => b.onclick = async () => {
+  qa("[data-undo]").forEach(b => b.onclick = async () => {
     const g = list[+b.dataset.undo]; lock(true); b.textContent = "…";
     try { for(const p of g.pr) if(String(p.x[13] || "").trim()){ await write("Progress!N" + p.row, [[""]]); p.x[13] = ""; } drawNotebook(lvl); updateBadge(); }
     catch(e){ lock(false); b.textContent = "Couldn’t"; }
@@ -1573,6 +1627,8 @@ function drawNotebook(lvl){
 
 /* ---------- student view (teacher preview): the Apps Script's answers, read with the Google Sheets connector ---------- */
 let PV = {};
+// the green notebook with a tick: the teacher has checked the notebook and given the points
+const NB_OK = `<svg class="nbok" viewBox="0 0 28 32" width="1.7em" height="1.95em" aria-hidden="true"><rect x="5" y="1.5" width="21" height="29" rx="3" fill="#1E9E57"/><rect x="5" y="1.5" width="5" height="29" rx="2" fill="#137A40"/>${[7, 13, 19, 25].map(y => `<rect x="2" y="${y}" width="6" height="2.4" rx="1.2" fill="#0E5C30"/>`).join("")}<path d="M12.5 16.5l3.3 3.3 6.4-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 async function sheetVals(id, range){
   const mcp = window.claude && window.claude.use ? await claude.use("mcp") : null;
   if(!mcp) throw {code:"no_sheets"};
@@ -1597,8 +1653,8 @@ async function previewApi(b){
       .map(r => ({date:isoDate(r[0]), task:String(r[2]).trim(), desc:String(r[8] || ""), mark:num(r[10]), avg:num(r[12]), tries:+r[11] || 1}));
     const app = PV.res.filter(r => cleanP(r[1]) === pw && /-W(-|$)/.test(String(r[4] || "")))
       .map(r => [isoDate(r[0]), "", r[2], r[3], r[4], r[5], r[6], r[7], num(r[8]), r[9], r[10], r[11], String(r[12] || ""), r[13]]);
-    if(!PV.pg) PV.pg = await sheetVals(settings.sheetId, "Progress!A2:L").catch(() => []);
-    const progress = PV.pg.filter(r => cleanP(r[1]) === pw).map(r => ({t:0, task:String(r[4] || ""), game:String(r[5] || ""), step:+r[7] || 0, acc:String(r[8] || ""), copied:isoDate(r[9] || ""), bonus:num(r[10]) || 0, note:String(r[11] || "")}));
+    if(!PV.pg) PV.pg = await sheetVals(settings.sheetId, "Progress!A2:N").catch(() => []);
+    const progress = PV.pg.filter(r => cleanP(r[1]) === pw).map(r => ({t:0, task:String(r[4] || ""), game:String(r[5] || ""), step:+r[7] || 0, acc:String(r[8] || ""), copied:isoDate(r[9] || ""), bonus:num(r[10]) || 0, note:String(r[11] || ""), sent:isoDate(r[13] || "")}));
     return {status:"ok", school, app, progress};
   }
   return {status:"ok"};   // results are never saved from the preview
@@ -1637,12 +1693,12 @@ const nameOf = (pw, fallback) => (REG && REG[cleanP(pw)]) || fallback || "";
 const dateKey = d => { const m = String(d || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/); return m ? Date.UTC(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)) : (Date.parse(d) || 0); };
 async function openMarks(mode){
   $("marks").hidden = false;
-  $("marksNote").textContent = "Reading your scores Sheet…"; $("marksTable").innerHTML = ""; $("marksLow").innerHTML = ""; $("wipBox").innerHTML = "";
+  $("marksNote").textContent = "Reading your scores Sheet…"; $("nbTable").innerHTML = ""; $("wipBox").innerHTML = "";
   const lv = [...new Set(SCHOOL.map(x => x.level).concat(allTasks().map(t => t.level)))];
   const cur = mode === "wait" ? "__wait" : $("marksLvl").value;
   $("marksLvl").innerHTML = `<option value="__wait">⏳ Waiting · all classes</option>` + lv.map(l => `<option>${esc(l)}</option>`).join("");
   $("marksLvl").value = cur && [...$("marksLvl").options].some(o => o.value === cur) ? cur : "__wait";
-  try { await loadMarkData(); drawMarks(); updateBadge(); if(mode === "wait") $("marks").scrollIntoView({behavior:"smooth", block:"start"}); }
+  try { await loadMarkData(); drawMarks(); updateBadge(); stampMarks(); if(mode === "wait") $("marks").scrollIntoView({behavior:"smooth", block:"start"}); }
   catch(e){
     $("marksNote").textContent = e && e.code === "no_sheets" ? "Couldn’t reach Google Sheets from here. Open this page in Claude and allow the Google Sheets connector."
       : e && e.code === "not_granted" ? "Google Sheets wasn’t allowed. Press 📊 again and allow it." : "Couldn’t read the Sheet (" + ((e && e.code) || "error") + ").";
@@ -1663,53 +1719,28 @@ function updateBadge(){
   b.hidden = !w.n;
   b.innerHTML = `📒 <b>${w.n}</b> ${w.n === 1 ? "student is" : "students are"} waiting for their grade to be sent${w.copied ? ` · ${w.copied} ${w.copied === 1 ? "says" : "say"} they copied the essay` : ""} <span>See them →</span>`;
 }
-async function checkWaiting(){ try { await loadMarkData(); updateBadge(); } catch(e){} }
+async function checkWaiting(){ try { await loadMarkData(); updateBadge(); stampMarks(); } catch(e){} }
+// read the Sheet again every 2 minutes, without disturbing the teacher
+const stampMarks = () => { const u = $("marksUpd"); if(u){ const d = new Date(), p = n => String(n).padStart(2, "0"); u.textContent = "↻ updated " + p(d.getHours()) + ":" + p(d.getMinutes()) + " · every 2 min"; } };
+let autoBusy = false;
+async function autoRefresh(){
+  if(IS_STU || PREVIEW || autoBusy || document.hidden || !MARKROWS) return;
+  const m = $("marks"), open = m && !m.hidden && $("teacher") && !$("teacher").hidden;
+  if(m && (m.querySelector(".armed") || m.querySelector("button:disabled") || m.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) return;   // the teacher is in the middle of something
+  autoBusy = true;
+  try {
+    await loadMarkData(); updateBadge(); stampMarks();
+    if(open){ const y = window.scrollY, sc = [...m.querySelectorAll(".tscroll")].map(e => [e.scrollLeft, e.scrollTop]); drawMarks();
+      [...m.querySelectorAll(".tscroll")].forEach((e, i) => { if(sc[i]){ e.scrollLeft = sc[i][0]; e.scrollTop = sc[i][1]; } }); window.scrollTo(0, y); }
+  } catch(e){} finally { autoBusy = false; }
+}
+setInterval(autoRefresh, 120000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden && !IS_STU) { const u = $("marksUpd"); if(u && /updated (\d+):(\d+)/.test(u.textContent)){ const [, h, mi] = u.textContent.match(/updated (\d+):(\d+)/), d = new Date(); if((d.getHours() * 60 + d.getMinutes()) - (+h * 60 + +mi) >= 2) autoRefresh(); } } });
 function drawMarks(){
   if(!MARKROWS) return;
-  const lvl = $("marksLvl").value, pass = passMark();
-  if(lvl === "__wait"){ $("marksTable").innerHTML = ""; $("marksLow").innerHTML = ""; $("marksNote").textContent = "Everyone who has practice grades not yet sent, from all classes. Ask for their notebooks, then press 📒."; drawNotebook(lvl); drawLatest(MARKROWS, true); return; }
-  const tasks = SCHOOL.length ? SCHOOL.filter(x => x.level === lvl).sort((a, b) => byNo(a.no, b.no)).map(x => ({task:x.no, level:x.level, desc:x.type, id:"school:" + x.no}))
-                              : allTasks().filter(t => t.level === lvl && t.task).sort((a, b) => byNo(a.task, b.task));
-  const rows = MARKROWS.filter(x => levelOf(x[3]) === lvl);
-  const studs = new Map();
-  rows.forEach(x => { const s = studs.get(String(x[1])) || {name:nameOf(x[1], x[2]), rows:[]}; s.rows.push(x); studs.set(String(x[1]), s); });
-  const list = [...studs.values()].sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  const t = $("marksTable");
-  t.innerHTML = `<thead><tr><th class="sn">Name</th><th>Done</th><th>Avg</th>${tasks.map(k => `<th title="${esc(descOf(k))}">${esc(k.task)}</th>`).join("")}</tr></thead><tbody></tbody>`;
-  const low = tasks.map(() => []);
-  list.forEach(s => {
-    let done = 0, total = 0;
-    const cells = tasks.map((k, i) => {
-      const m = rowsFor(s.rows, k).map(x => +String(x[8]).replace(",", ".") || 0);
-      if(!m.length) return `<td class="no">·</td>`;
-      const best = Math.max(...m); done++; total += best;
-      if(best < pass) low[i].push(s.name + " (" + best + ")");
-      return `<td class="${best < pass ? "lo" : "hi"}">${esc(best)}${m.length > 1 ? `<small>×${m.length}</small>` : ""}</td>`;
-    }).join("");
-    t.tBodies[0].insertAdjacentHTML("beforeend", `<tr><td class="sn">${esc(s.name)}</td><td>${done}/${tasks.length}</td><td>${done ? Math.round(total / done * 10) / 10 : "–"}</td>${cells}</tr>`);
-  });
-  $("marksNote").textContent = list.length ? list.length + " students · best mark /20 · red = below the pass mark (" + pass + ")" : "No writing marks yet in " + lvl + ".";
-  $("marksLow").innerHTML = tasks.map((k, i) => low[i].length ? `<li><b>${esc(k.task)}</b> ${esc(descOf(k))}: ${esc(low[i].join(", "))} <button class="btn" type="button" data-cp="${esc(k.id)}">🔗 Copy link</button></li>` : "").join("");
-  drawNotebook(lvl); drawLatest(rows);
-  $("marksLow").querySelectorAll("[data-cp]").forEach(b => b.onclick = async () => {
-    const url = taskLink(allTasks().find(k => k.id === b.dataset.cp));
-    try { await navigator.clipboard.writeText(url); b.textContent = "✔ Copied"; } catch(e){ b.textContent = url; }
-  });
-}
-
-// every try, newest first
-const showDate = d => { const k = dateKey(d); if(!k) return String(d || ""); const x = new Date(k), p = n => String(n).padStart(2, "0");
-  return p(x.getUTCDate()) + "/" + p(x.getUTCMonth() + 1) + "/" + x.getUTCFullYear() + " " + p(x.getUTCHours()) + ":" + p(x.getUTCMinutes()); };
-function drawLatest(rows, allClasses){
-  const box = $("latestBox"); if(!box) return;
-  const list = rows.slice().sort((a, b) => dateKey(b[0]) - dateKey(a[0])), pass = passMark();
-  if(!list.length){ box.innerHTML = ""; return; }
-  const verOf = x => allTasks().find(t => t.id === String(x[11]));
-  box.innerHTML = `<h3 style="margin:.6rem 0 .2rem">🕒 Latest results${allClasses ? " (all classes)" : ""}</h3>
-    <p class="muted" style="margin:0 0 .3rem">Every finished try, the most recent at the top.</p>
-    <div class="tscroll latest"><table class="mtable"><thead><tr><th>Date</th><th class="sn">Name</th><th>Class</th><th>Task</th><th>Mark /20</th></tr></thead><tbody>${list.map(x => {
-      const v = verOf(x), m = +String(x[8]).replace(",", ".") || 0, task = (v && labelOf(v)) || String(x[12] || "");
-      return `<tr><td>${esc(showDate(x[0]))}</td><td class="sn">${esc(nameOf(x[1], x[2]))}</td><td>${esc(x[3])}</td><td title="${esc(x[13] || "")}">${esc(task)}${x[13] ? " <small>" + esc(String(x[13]).slice(0, 40)) + "</small>" : ""}</td><td class="${m < pass ? "lo" : "hi"}">${esc(m)}</td></tr>`; }).join("")}</tbody></table></div>`;
+  const lvl = $("marksLvl").value;
+  $("marksNote").textContent = lvl === "__wait" ? "Everyone from all classes whose practice grade has not been sent yet. Ask for their notebooks, then press 📒." : "Class " + lvl + ": the finished tasks and the ones still in progress.";
+  drawNotebook(lvl);
 }
 
 let pendingT = "";
@@ -1781,16 +1812,16 @@ function showLibrary(msg){
     </li>
     <li class="gtable"><div class="tscroll"><table class="stable"><thead><tr><th>Εργασία</th><th>Βαθμός τάξης<small>μέσος όρος</small></th><th>Εξάσκηση<small>μέσος όρος</small></th></tr></thead><tbody>
     ${rows.map(({x, vs, sm, b}) => `<tr class="${sm && sm.mark < pass ? "weakrow" : ""}" data-no="${esc(x.no)}">
-        <td class="tk"><span class="num">${esc(x.no)}</span> ${esc(x.type || (vs[0] ? descOf(vs[0]) : ""))}</td>
+        <td class="tk"><span class="num">${esc(x.no)}</span> ${esc(x.type || (vs[0] ? descOf(vs[0]) : ""))}${(() => { const s = sentOfNo(x.no); return s ? ` <span class="nbsent" title="Ο καθηγητής είδε το τετράδιό σου στις ${esc(dmy(s.date))}">${NB_OK}+${fmt(s.bonus)}</span>` : ""; })()}</td>
         ${cell(sm && sm.mark, sm ? (sm.tries > 1 ? sm.tries + " φορές" : "1 φορά") : "")}
         ${(() => { const bo = bonusOfNo(x.no); return cell(b && r1(Math.min(20, b.avg + bo)), b ? (bo ? "μ.ό. " + fmt(b.avg) + " + " + fmt(bo) + " τετράδιο" : b.times > 1 ? b.times + " φορές · καλύτερος " + fmt(b.best) : "1 φορά") : ""); })()}</tr>
-      <tr class="vrow" data-no="${esc(x.no)}"><td colspan="3">${vs.length ? `<div class="vers">${(() => { const ld = lastDoneFor(x.no); return ld ? `<button type="button" class="vmodel" data-model="${esc(ld.id)}" title="${esc(descOf(ld))}">📒 Το δείγμα μου</button>` : ""; })()}${vs.map(verBtn).join("")}</div>` : `<span class="none">Δεν υπάρχει ακόμη εξάσκηση.</span>`}</td></tr>`).join("")}
-    </tbody></table></div></li>`;
+      <tr class="vrow" data-no="${esc(x.no)}"><td colspan="3">${vs.length ? `<div class="vers">${(() => { const ld = lastDoneFor(x.no); const sn = sentOfNo(x.no); return ld ? `<button type="button" class="vmodel${sn ? " ok" : ""}" data-model="${esc(ld.id)}" title="${esc(descOf(ld))}">${sn ? NB_OK + " Το δείγμα μου · βαθμολογήθηκε" : "📒 Το δείγμα μου"}</button>` : ""; })()}${vs.map(verBtn).join("")}</div>` : `<span class="none">Δεν υπάρχει ακόμη εξάσκηση.</span>`}</td></tr>`).join("")}
+    </tbody></table></div>${rows.some(r => sentOfNo(r.x.no)) ? `<p class="nblegend muted">${NB_OK}<span>= ο καθηγητής είδε το τετράδιό σου και έδωσε τους πόντους. Δεν χρειάζεται να του το ξαναδείξεις.</span></p>` : ""}</li>`;
   $("libList").querySelectorAll("[data-id]").forEach(b => b.onclick = () => play(LIB().find(t => t.id === b.dataset.id)));
   $("libList").querySelectorAll("[data-model]").forEach(b => b.onclick = () => play(LIB().find(t => t.id === b.dataset.model), "model"));
   $("libList").querySelectorAll("[data-re]").forEach(b => b.onclick = () => play(LIB().find(t => t.id === b.dataset.re), "restart"));
   // essays waiting to be copied, from every class
-  const nb = [...new Set(LIB().map(v => String(v.task)))].map(lastDoneFor).filter(v => v && !(progOf(v.id) || {}).copied);
+  const nb = [...new Set(LIB().map(v => String(v.task)))].map(lastDoneFor).filter(v => v && !(progOf(v.id) || {}).copied && !sentOfNo(v.task));
   if(nb.length) $("libList").insertAdjacentHTML("afterbegin", `<li class="nbcard"><h3>📒 Για το τετράδιο</h3><p class="muted" style="margin:0">Αντέγραψε αυτά τα κείμενα στο τετράδιό σου και πάτα «✔ Το έγραψα».</p>
     <div class="vers">${nb.map(v => `<button type="button" data-nb="${esc(v.id)}">📒 ${esc(v.task)} · ${esc(descOf(v))}</button>`).join("")}</div></li>`);
   $("libList").querySelectorAll("[data-nb]").forEach(b => b.onclick = () => play(LIB().find(t => t.id === b.dataset.nb), "model"));
@@ -1838,7 +1869,9 @@ const stage = () => $("stage");
 const starsOf = a => a == null ? 0 : a >= .95 ? 3 : a >= .6 ? 2 : 1;
 const round1 = x => Math.round(x * 10) / 10;
 const mean = a => a.length ? sum(a) / a.length : 0;
-const markOf = acc => round1(mean(acc.slice(0, FINAL).map(a => a == null ? 0 : a)) * 20);
+// points of each step (they add up to 20): bigger steps count more
+const STEP_W = [5, 1, 4, 4, 6];
+const markOf = acc => round1(STEP_W.reduce((a, w, i) => a + w * (acc[i] == null ? 0 : acc[i]), 0));
 
 /* progress: every finished step is kept on the device and in the Progress tab, so students continue on any device */
 const PROG = "skool-wb-progress";
@@ -1871,7 +1904,10 @@ function lastDoneFor(no){
   return lib.find(v => v.id === id) || null;
 }
 const clsFor = t => ((STU && STU.classes) || []).find(c => levelOf(c) === t.level) || stuClass() || t.level;
-const bonusOfNo = no => sum(SPROG.filter(x => String(x.task) === String(no)).map(x => +x.bonus || 0));
+const bonusOfNo = no => sum(SPROG.filter(x => String(x.task) === String(no) && (x.sent === undefined || String(x.sent).trim())).map(x => +x.bonus || 0));   // points count only while the grade is sent (↩ takes them back)
+// the teacher has seen the notebook and sent the grade (Progress column N)
+const sentOfNo = no => { const r = SPROG.find(x => String(x.task) === String(no) && String(x.sent || "").trim()); return r ? {date:String(r.sent), bonus:bonusOfNo(no)} : null; };
+const dmy = d => { const m = String(d || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + "/" + m[2] + "/" + m[1] : String(d || "").split(" ")[0]; };
 
 function play(task, mode){
   if(!task) return;
@@ -1931,7 +1967,7 @@ function paragraphsOf(t){
 const sentencesOf = p => (p.replace(/\n/g, " ").match(/[^.!?]+[.!?]+["”’)]*|[^.!?]+$/g) || []).map(s => s.trim()).filter(Boolean);
 function structureOf(t){
   const ps = paragraphsOf(t), n = ps.length, essay = isEssay(t);
-  if(Array.isArray(t.structure) && t.structure.length === n) return t.structure.map(s => ({role:s.role || "", job:s.job || "", topic:Number.isInteger(+s.topic) ? +s.topic : 0}));
+  if(Array.isArray(t.structure) && t.structure.length === n) return t.structure.map(s => ({role:s.role || "", job:s.job || "", topic:Number.isInteger(+s.topic) ? +s.topic : 0, jobs:Array.isArray(s.jobs) ? s.jobs : [], odd:s.odd || ""}));
   return ps.map((p, i) => i === 0 ? {role:essay ? "Εισαγωγή" : "Αρχή", job:essay ? "Παρουσιάζεις το θέμα και τη γνώμη σου." : "Χαιρετάς και λες γιατί γράφεις.", topic:0}
     : i === n - 1 ? {role:essay ? "Επίλογος" : "Τέλος", job:essay ? "Συνοψίζεις και λες καθαρά τη γνώμη σου." : "Κλείνεις και αποχαιρετάς.", topic:0}
     : {role:n > 3 ? i + "ο κύριο θέμα" : "Κύριο μέρος", job:"Αναπτύσσεις μία ιδέα με λόγο και παράδειγμα.", topic:0});
@@ -1939,22 +1975,33 @@ function structureOf(t){
 
 /* step 3: paragraphs: their order, their job, their topic sentence */
 function stepParagraphs(){
-  const t = P.task, ps = paragraphsOf(t), st = structureOf(t), items = [];
-  if(ps.length >= 2) items.push({kind:"order", label:"Βάλε τις παραγράφους του κειμένου στη σωστή σειρά.", items:ps, long:true});
-  const jobs = st.map(s => s.role + ": " + s.job);
-  ps.forEach((p, i) => {
-    const others = shuffle(jobs.filter((j, k) => k !== i && j !== jobs[i])).slice(0, 3);
-    if(others.length) items.push({kind:"mcq", label:"Τι κάνει αυτή η παράγραφος;", quote:p, opts:shuffle([{text:jobs[i], ok:true}, ...others.map(x => ({text:x, ok:false}))])});
+  const t = P.task, ps = paragraphsOf(t), st = structureOf(t), items = [], n = ps.length, essay = isEssay(t);
+  if(n >= 2) items.push({kind:"order", label:"Βάλε τις παραγράφους του κειμένου στη σωστή σειρά.", items:ps, long:true});
+  const jobs = st.map(s => s.role + ": " + s.job), tag = i => n > 1 ? "Παράγραφος " + (i + 1) + " · " : "";
+  const roleQ = i => { const others = shuffle(jobs.filter((j, k) => k !== i && j !== jobs[i])).slice(0, 3);
+    if(others.length) items.push({kind:"mcq", label:tag(i) + "Τι κάνει αυτή η παράγραφος;", quote:ps[i], opts:shuffle([{text:jobs[i], ok:true}, ...others.map(x => ({text:x, ok:false}))])}); };
+  const topicQ = i => { const ss = sentencesOf(ps[i]), k = st[i].topic; if(k < 0 || ss.length < 2 || !ss[k]) return false;
+    items.push({kind:"mcq", label:tag(i) + "Ποια είναι η κύρια πρόταση (topic sentence); Αυτή λέει την ιδέα της παραγράφου.", quote:ps[i], opts:shuffle(ss.slice(0, 5).concat(k >= 5 ? [ss[k]] : []).map(x => ({text:x, ok:x === ss[k]})))}); return true; };
+  const LABELS = ["Κύρια ιδέα", "Εξήγηση", "Παράδειγμα", "Αντίθεση", "Αποτέλεσμα", "Γνώμη"];
+  const tagQ = i => { const ss = sentencesOf(ps[i]), jb = (st[i].jobs || []).map(String); if(ss.length < 2 || jb.length !== ss.length) return false;
+    const own = [...new Set(jb)], extra = shuffle(LABELS.filter(l => !own.includes(l))).slice(0, Math.max(1, 4 - own.length));
+    items.push({kind:"tag", label:tag(i) + "Τι κάνει κάθε πρόταση; Διάλεξε μία ετικέτα για κάθε πρόταση.", sents:ss, jobs:jb, labels:shuffle([...own, ...extra])}); return true; };
+  const oddQ = i => { const ss = sentencesOf(ps[i]), odd = String(st[i].odd || "").trim(); if(!odd || ss.length < 2) return false;
+    const all = ss.slice(); all.splice(1 + Math.floor(Math.random() * ss.length), 0, odd);
+    items.push({kind:"mcq", label:tag(i) + "Ποια πρόταση ΔΕΝ ανήκει σε αυτή την παράγραφο; Μια παράγραφος μιλάει για μία μόνο ιδέα.", opts:all.map(x => ({text:x, ok:x === odd, why:"Αυτή η πρόταση ανήκει στην παράγραφο: μιλάει για την ίδια ιδέα."})), track:false}); return true; };
+  const opinionQ = i => { const ss = sentencesOf(ps[i]), jb = st[i].jobs || [], k = jb.findIndex(j => /Γνώμη/.test(j)); if(ss.length < 2 || jb.length !== ss.length || k < 0) return false;
+    items.push({kind:"mcq", label:tag(i) + "Ποια πρόταση λέει καθαρά τη γνώμη του συγγραφέα;", opts:ss.map((x, j) => ({text:x, ok:j === k}))}); return true; };
+  const openQ = () => { if(t.openings.length) items.push({kind:"mcq", label:essay ? "Ποια είναι καλή εισαγωγή;" : "Πώς ξεκινάς;", opts:shuffle(t.openings), save:"opening"}); };
+  const closeQ = () => { if(t.closings.length) items.push({kind:"mcq", label:essay ? "Ποιος είναι καλός επίλογος;" : "Πώς τελειώνεις;", opts:shuffle(t.closings), save:"closing"}); };
+  if(n === 1){ openQ(); tagQ(0) || oddQ(0); closeQ(); }
+  let mainK = 0;
+  if(n >= 2) ps.forEach((p, i) => {
+    if(i === 0){ roleQ(i); openQ(); return; }
+    if(i === n - 1){ opinionQ(i) || roleQ(i); closeQ(); return; }
+    topicQ(i) || roleQ(i);
+    if(mainK++ % 2) oddQ(i) || tagQ(i); else tagQ(i) || oddQ(i);
   });
-  ps.forEach((p, i) => {
-    if(i === 0 || i === ps.length - 1 || st[i].topic < 0) return;
-    const ss = sentencesOf(p);
-    if(ss.length < 3 || !ss[st[i].topic]) return;
-    if(items.filter(x => x.topicQ).length >= 2) return;
-    const right = ss[st[i].topic], wrong = shuffle(ss.filter(s => s !== right)).slice(0, 3);
-    items.push({kind:"mcq", topicQ:true, label:"Ποια είναι η κύρια πρόταση (topic sentence) αυτής της παραγράφου; Αυτή λέει την ιδέα της παραγράφου.", quote:p, opts:shuffle([{text:right, ok:true}, ...wrong.map(x => ({text:x, ok:false}))])});
-  });
-  runQueue("Οι παράγραφοι", "Ένα καλό κείμενο έχει παραγράφους με σειρά: αρχή, κύριο μέρος, τέλος. Κάθε παράγραφος έχει μία δουλειά.", items, finishStep);
+  runQueue("Οι παράγραφοι", "Ένα καλό κείμενο έχει παραγράφους με σειρά: αρχή, κύριο μέρος, τέλος. Κάθε παράγραφος έχει μία δουλειά και κάθε πρόταση έναν ρόλο.", items, finishStep);
 }
 
 /* step 4: developing ideas: jumbled sentences of the main paragraphs, then the word tiles */
@@ -1978,7 +2025,7 @@ function stepModel(){
   stage().innerHTML = `${mark != null ? `<div class="res"><p class="big">${mark >= pass ? (mark >= 17 ? "🏆" : "🎉") : "💪"}</p>
       <p class="mark ${mark >= pass ? "pass" : "fail"}">${fmt(mark)} <small>/ 20</small></p>
       <h3 style="margin:0;font-size:1.4rem">${mark >= pass ? "Μπράβο! Τελείωσες τις ασκήσεις." : "Τελείωσες τις ασκήσεις. Δεν έπιασες ακόμη τη βάση (" + fmt(pass) + ")."}</h3>
-      <ol>${STEPS.slice(0, FINAL).map((s, i) => `<li class="sub"><span>${s[0]} ${s[1]}</span><span>${"⭐".repeat(starsOf(P.acc[i]))}${"☆".repeat(3 - starsOf(P.acc[i]))}</span></li>`).join("")}</ol>
+      <ol>${STEPS.slice(0, FINAL).map((s, i) => `<li class="sub"><span>${s[0]} ${s[1]}</span><span>${"⭐".repeat(starsOf(P.acc[i]))}${"☆".repeat(3 - starsOf(P.acc[i]))} <b>${fmt(round1((P.acc[i] || 0) * STEP_W[i]))}/${STEP_W[i]}</b></span></li>`).join("")}</ol>
       ${mark >= pass ? "" : `<div class="help"><p>Για να ανεβάσεις τον βαθμό σου:</p>${nMk ? `<button class="btn" id="drillBtn" type="button">🔁 Εξάσκηση στα λάθη μου (${nMk})</button>` : ""}<button class="btn" id="againTk" type="button">🧰 Ξανά η εργαλειοθήκη</button></div>`}
       <p class="muted" id="saveNote" style="margin:0">${PREVIEW ? "👀 Student view: not saved." : online() && STU ? "☁️ Αποθήκευση του βαθμού…" : IS_STU ? "Ο βαθμός αποθηκεύτηκε σε αυτή τη συσκευή." : "Teacher try-out: not saved to the Sheet."}</p></div>`
     : pb ? `<p class="muted" style="margin:0">Εξάσκηση: μέσος όρος ${fmt(pb.avg)}/20${bonus ? " · +" + fmt(bonus) + " από το τετράδιο" : ""}</p>` : ""}
@@ -1991,7 +2038,8 @@ function stepModel(){
       <li><b>+2</b> και επιπλέον: κύκλωσε την κύρια πρόταση (topic sentence) κάθε παραγράφου και υπογράμμισε τις λέξεις σύνδεσης (however, because, in conclusion…).</li></ul>
       ${mark != null && mark < pass ? `<p class="up">💡 <b>Ο βαθμός σου ήταν ${fmt(mark)};</b> Μην σταματάς εδώ! Αφού το αντιγράψεις και το μελετήσεις, ξανακάνε τις ασκήσεις (↻ Ξανά από την αρχή). Τώρα ξέρεις το κείμενο, τις παραγράφους και τις λέξεις, οπότε θα πάρεις πολύ καλύτερο βαθμό, και ο νέος βαθμός ανεβάζει τον βαθμό σου στην εργασία.</p>` : `<p class="up">💡 Θέλεις μεγαλύτερο βαθμό; Αφού το αντιγράψεις, ξανακάνε τις ασκήσεις: ο νέος βαθμός ανεβάζει τον βαθμό σου στην εργασία.</p>`}
     </div>
-    <div class="copybox">${pr.copied ? `<p class="why ok" style="margin:0">✔ Το έγραψες στο τετράδιο (${esc(String(pr.copied).split("-").reverse().join("/"))}).${bonus ? " Πήρες +" + fmt(bonus) + " πόντους!" : " Δείξ’ το στον καθηγητή σου."}</p>`
+    <div class="copybox">${t.task && sentOfNo(t.task) ? `<p class="why ok nbsent" style="margin:0;white-space:normal">${NB_OK}<span>Ο καθηγητής σου είδε το τετράδιό σου (${esc(dmy(sentOfNo(t.task).date))}) και σου έδωσε +${fmt(sentOfNo(t.task).bonus)}. Ο βαθμός στάλθηκε. Δεν χρειάζεται να του το ξαναδείξεις.</span></p>`
+      : pr.copied ? `<p class="why ok" style="margin:0">✔ Το έγραψες στο τετράδιο (${esc(String(pr.copied).split("-").reverse().join("/"))}).${bonus ? " Πήρες +" + fmt(bonus) + " πόντους!" : " Δείξ’ το στον καθηγητή σου."}</p>`
       : `<button class="go ok" id="copied" type="button">✔ Το έγραψα στο τετράδιό μου</button><button class="btn" id="later" type="button">Θα το γράψω αργότερα</button>
          <p class="muted" style="margin:0">Αν το κλείσεις τώρα, θα το βρεις στη λίστα σου, στο «📒 Για το τετράδιο».</p>`}</div>
     <div class="nav" style="justify-content:center"><button class="btn" id="restart" type="button">↻ Ξανά από την αρχή</button><button class="go" id="back" type="button">${IS_STU || PREVIEW ? "Οι εργασίες μου" : "Back to tasks"}</button></div>`;
@@ -2058,10 +2106,12 @@ function runQueue(title, help, items, done){
     }
     if(it.kind === "match") return matchItem(it, title, help, count, c => { got += c; next(); });
     if(it.kind === "order") return orderItem(it, title, help, count, c => { got += c; next(); });
+    if(it.kind === "cloze") return clozeItem(it, title, help, count, c => { got += c; next(); });
+    if(it.kind === "tag") return tagItem(it, title, help, count, c => { got += c; next(); });
     let wrongs = 0, solved = false;
     const textHtml = it.text ? esc(it.text).replace("___", '<span class="gap" id="gap">?</span>') : "";
     stage().innerHTML = head(title, help) + count + `<div class="q"><p class="qlabel">${esc(it.label)}</p>
-        ${it.quote ? `<blockquote class="quote" lang="${P.lang}">${esc(it.quote)}</blockquote>` : ""}${it.strike ? `<p class="qtext strike" lang="${P.lang}">${esc(it.strike)}</p>` : ""}${textHtml ? `<p class="qtext" lang="${P.lang}">${textHtml}</p>` : ""}
+        ${it.join ? `<p class="join2" lang="${P.lang}"><span>${esc(it.join[0])}</span><span>${esc(it.join[1])}</span></p>` : ""}${it.quote ? `<blockquote class="quote" lang="${P.lang}">${esc(it.quote)}</blockquote>` : ""}${it.strike ? `<p class="qtext strike" lang="${P.lang}">${esc(it.strike)}</p>` : ""}${textHtml ? `<p class="qtext" lang="${P.lang}">${textHtml}</p>` : ""}
         <div class="opts${it.row ? " row" : ""}">${it.opts.map((o, i) => `<button class="opt" type="button" data-i="${i}" lang="${P.lang}">${esc(o.text)}</button>`).join("")}</div></div>
       <p class="why" id="why" hidden></p>
       <div class="nav"><button class="go ok" id="nxt" type="button" hidden>${k + 1 < items.length ? "Επόμενη →" : "Συνέχεια →"}</button></div>`;
@@ -2085,6 +2135,100 @@ function runQueue(title, help, items, done){
     $("nxt").onclick = next;
   };
   one();
+}
+// linking words of the model essay, by job: they become gaps for "put the linking words back"
+const COHESION = {
+  en:{start:{add:["In addition","Moreover","Furthermore","What is more","Besides","Also","Apart from this"], contrast:["However","On the other hand","Nevertheless","Nonetheless","In contrast","On the contrary","Even so"],
+      result:["Therefore","As a result","Consequently","Thus","For this reason","That is why"], example:["For example","For instance","In particular"],
+      order:["First of all","Firstly","To begin with","To start with","Secondly","Thirdly","Then","Next","After that","Afterwards","Later","Finally","Lastly","Last but not least"],
+      opinion:["In my opinion","In my view","Personally","To my mind"], end:["In conclusion","To sum up","All in all","To conclude","Overall","On the whole","In short"],
+      concess:["Although","Even though","While","Despite","In spite of","Because"]},
+    mid:{contrast:["although","even though","whereas","but"], cause:["because","because of","due to"], result:["so","so that","in order to"], example:["such as"], add:["as well as"], cond:["unless","as long as","provided that"]}},
+  de:{start:{add:["Außerdem","Zudem","Darüber hinaus","Ebenso"], contrast:["Trotzdem","Dennoch","Jedoch","Allerdings","Andererseits","Einerseits"], result:["Deshalb","Deswegen","Darum","Daher","Also"],
+      example:["Zum Beispiel","Beispielsweise"], order:["Zuerst","Zunächst","Erstens","Zweitens","Drittens","Dann","Danach","Anschließend","Später","Schließlich","Zum Schluss","Am Ende"],
+      opinion:["Meiner Meinung nach","Ich finde","Ich glaube"], end:["Zusammenfassend","Insgesamt","Alles in allem"], concess:["Obwohl","Wenn","Weil"]},
+    mid:{contrast:["obwohl","aber","sondern"], cause:["weil","denn"], result:["deshalb","damit"], add:["und auch"]}}
+};
+const escRe = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function clozeOf(par, lang){
+  const C = COHESION[lang] || COHESION.en, found = [];
+  const take = (re, w, g) => { let m; while((m = re.exec(par))){ const i = m.index + m[1].length, j = i + w.length; if(!found.some(f => i < f.j && j > f.i)) found.push({i, j, w, g}); } };
+  const all = [];
+  Object.entries(C.start).forEach(([g, ws]) => ws.forEach(w => all.push({w, g, start:true})));
+  Object.entries(C.mid).forEach(([g, ws]) => ws.forEach(w => all.push({w, g, start:false})));
+  all.sort((a, b) => b.w.length - a.w.length).forEach(({w, g, start}) => {
+    const after = "(?=[\\s,])";
+    if(start) take(new RegExp("(^|[.!?]\\s+|\\n)" + escRe(w) + after, "g"), w, g);
+    else if(w === "so" || w === "but" || w === "aber") take(new RegExp("(,\\s)" + escRe(w) + "(?=\\s)", "g"), w, g);
+    else take(new RegExp("(\\s)" + escRe(w) + after, "g"), w, g);
+  });
+  return found.sort((a, b) => a.i - b.i);
+}
+// "put the linking words back" for one paragraph (at most 4 gaps)
+function clozeFor(p, lang, minGaps, label){
+  const C = COHESION[lang] || COHESION.en, f = clozeOf(p, lang);
+  if(f.length < minGaps) return null;
+  const gaps = f.slice(0, 4), used = new Set(gaps.map(x => x.g));
+  const pool = Object.entries(C.start).filter(([g]) => !used.has(g) && g !== "concess").flatMap(([g, ws]) => ws.map(w => ({w, g})));
+  const extra = shuffle(pool).filter((x, k, a) => a.findIndex(y => y.g === x.g) === k).slice(0, gaps.length > 2 ? 2 : 1);
+  let at = 0; const parts = [];
+  gaps.forEach(gp => { parts.push(p.slice(at, gp.i)); parts.push(null); at = gp.j; }); parts.push(p.slice(at));
+  return {kind:"cloze", label:(label || "") + "Βάλε τις λέξεις σύνδεσης πίσω στην παράγραφο. Πάτα τη λέξη για το μπλε κενό.", parts, gaps:gaps.map(g => ({w:g.w, g:g.g})),
+    bank:shuffle([...gaps.map(g => ({w:g.w, g:g.g})), ...extra])};
+}
+function tagItem(it, title, help, count, cb){
+  const pick = it.sents.map(() => null);
+  let tries = 0, solved = false, bad = new Set();
+  const draw = () => {
+    $("tags").innerHTML = it.sents.map((x, i) => `<div class="tagrow${bad.has(i) ? " bad" : ""}${solved ? " good" : ""}"><p lang="${P.lang}"><b>${i + 1}.</b> ${esc(x)}</p>
+      <div class="tagopts">${it.labels.map(l => `<button type="button" class="tg" data-s="${i}" data-l="${esc(l)}" aria-pressed="${pick[i] === l}"${solved ? " disabled" : ""}>${esc(l)}</button>`).join("")}</div></div>`).join("");
+    $("tags").querySelectorAll(".tg").forEach(b => b.onclick = () => { const i = +b.dataset.s; pick[i] = b.dataset.l; bad.delete(i); fb(""); draw(); });
+  };
+  stage().innerHTML = head(title, help) + count + `<p class="qlabel">${esc(it.label)}</p><div class="tags" id="tags"></div>
+    <p class="fb" aria-live="polite"></p><div class="nav"><button class="go" id="chk" type="button">Έλεγχος</button></div>`;
+  draw();
+  $("chk").onclick = () => {
+    if(solved) return cb(tries === 1 ? 1 : tries === 2 ? .5 : 0);
+    if(pick.some(x => !x)) return fb("Διάλεξε μια ετικέτα για κάθε πρόταση.", "bad");
+    tries++;
+    bad = new Set(it.sents.map((_, i) => i).filter(i => pick[i] !== it.jobs[i]));
+    if(!bad.size){ solved = true; sfx(true); fb(tries === 1 ? "✅ Μπράβο! Σωστά με την πρώτη!" : "✅ Σωστά!", "ok"); }
+    else if(tries >= 3){ solved = true; it.jobs.forEach((j, i) => { pick[i] = j; }); bad = new Set(); fb("Δες τις σωστές ετικέτες και θυμήσου τες!", "bad"); }
+    else { sfx(false); fb("❌ " + bad.size + (bad.size === 1 ? " πρόταση δεν έχει" : " προτάσεις δεν έχουν") + " τη σωστή ετικέτα. Δοκίμασε ξανά!", "bad"); }
+    draw();
+    if(solved){ $("chk").textContent = "Συνέχεια →"; $("chk").classList.add("ok"); }
+  };
+}
+function clozeItem(it, title, help, count, cb){
+  const gaps = it.gaps.map(g => ({...g})), filled = gaps.map(() => null);
+  let cur = 0, wrongs = 0;
+  const draw = () => {
+    let gi = -1;
+    $("clz").innerHTML = it.parts.map(x => x === null ? (gi++, `<span class="cg${filled[gi] ? " done" : gi === cur ? " now" : ""}">${filled[gi] ? esc(filled[gi]) : (gi + 1)}</span>`) : esc(x)).join("");
+  };
+  stage().innerHTML = head(title, help) + count + `<p class="qlabel">${esc(it.label)}</p><p class="cloze" id="clz" lang="${P.lang}"></p>
+    <div class="cbank">${it.bank.map((b, i) => `<button class="opt" type="button" data-b="${i}" lang="${P.lang}">${esc(b.w)}</button>`).join("")}</div>
+    <p class="why" id="why" hidden></p><div class="nav"><button class="go ok" id="nxt" type="button" hidden>Συνέχεια →</button></div>`;
+  draw();
+  const key = w => w.toLowerCase();
+  stage().querySelectorAll("[data-b]").forEach(btn => btn.onclick = () => {
+    if(cur >= gaps.length || btn.classList.contains("used")) return;
+    const b = it.bank[+btn.dataset.b], need = gaps[cur], why = $("why");
+    // the right word, or another unused word with the same job that is still needed later (e.g. Moreover / In addition)
+    const later = gaps.findIndex((g, k) => k > cur && !filled[k] && key(g.w) === key(b.w));
+    const ok = key(b.w) === key(need.w) || (b.g === need.g && later > cur);
+    if(ok){
+      if(key(b.w) !== key(need.w)){ gaps[later] = {...need}; }
+      filled[cur] = b.w; btn.classList.add("used"); sfx(true); cur++; draw();
+      why.className = "why ok"; why.textContent = cur < gaps.length ? "✅ Σωστά!" : "✅ Μπράβο! Η παράγραφος είναι ενωμένη."; why.hidden = false;
+      if(cur >= gaps.length) $("nxt").hidden = false;
+    } else {
+      wrongs++; sfx(false); btn.classList.add("bad"); setTimeout(() => btn.classList.remove("bad"), 450);
+      if(wrongs === 1) addMistake({lang:P.lang, q:"Λέξη σύνδεσης: «" + it.parts.map((x, k) => x === null ? "___" : x).join("").slice(0, 160) + "»", right:need.w, wrong:b.w, why:""});
+      why.className = "why"; why.textContent = "❌ Όχι εδώ. Διάβασε την πρόταση πριν και μετά το κενό " + (cur + 1) + ": προσθέτει, αντιθέτει, δίνει αποτέλεσμα ή παράδειγμα;"; why.hidden = false;
+    }
+  });
+  $("nxt").onclick = () => cb(Math.max(0, 1 - wrongs / gaps.length));
 }
 function matchItem(it, title, help, count, cb){
   const L = shuffle(it.pairs.map((p, i) => ({t:p[0], i}))), R = shuffle(it.pairs.map((p, i) => ({t:p[1], i})));
@@ -2121,22 +2265,22 @@ function toolkitItems(tk){
     const n = tk.words.length, size = Math.ceil(n / Math.ceil(n / 5));
     for(let i = 0; i < n; i += size) items.push({kind:"match", label:"Ένωσε κάθε λέξη με τη σημασία της. Πάτα μία αριστερά και μία δεξιά.", pairs:tk.words.slice(i, i + size).map(w => [w.en, w.gr])});
   }
-  tk.gaps.forEach(g => items.push({kind:"mcq", label:"Ποια λέξη ταιριάζει;", text:g.text, greek:g.greek, opts:shuffle(g.options.map(o => ({text:o, ok:o === g.answer}))), row:true, track:true}));
+  shuffle(tk.gaps).slice(0, 3).forEach(g => items.push({kind:"mcq", label:"Ποια λέξη ταιριάζει;", text:g.text, greek:g.greek, opts:shuffle(g.options.map(o => ({text:o, ok:o === g.answer}))), row:true, track:true}));
   if(tk.grammar){
     items.push({kind:"card", title:"🧩 " + tk.grammar.title, body:tk.grammar.rule});
-    tk.grammar.items.forEach(g => items.push({kind:"mcq", label:"Διάλεξε το σωστό.", text:g.text, after:g.why, why:g.why, opts:shuffle(g.options.map(o => ({text:o, ok:o === g.answer}))), row:true, track:true}));
+    shuffle(tk.grammar.items).slice(0, 4).forEach(g => items.push({kind:"mcq", label:"Διάλεξε το σωστό.", text:g.text, after:g.why, why:g.why, opts:shuffle(g.options.map(o => ({text:o, ok:o === g.answer}))), row:true, track:true}));
   }
-  tk.errors.forEach(e => items.push({kind:"mcq", label:"Βρες το λάθος! Ποια είναι η σωστή πρόταση;", strike:e.wrong, mq:"Διόρθωσε: «" + e.wrong + "»", after:e.why, why:e.why, opts:shuffle([{text:e.right, ok:true}, {text:e.distract, ok:false}]), track:true}));
+  shuffle(tk.errors).slice(0, 2).forEach(e => items.push({kind:"mcq", label:"Βρες το λάθος! Ποια είναι η σωστή πρόταση;", strike:e.wrong, mq:"Διόρθωσε: «" + e.wrong + "»", after:e.why, why:e.why, opts:shuffle([{text:e.right, ok:true}, {text:e.distract, ok:false}]), track:true}));
   if(tk.phrases.length){
     items.push({kind:"card", title:"💬 Χρήσιμες φράσεις", body:"Οι καλοί συγγραφείς έχουν έτοιμες φράσεις για κάθε δουλειά:", list:tk.phrases.map(g => [g.items.join(" · "), g.name])});
     const names = tk.phrases.map(g => g.name);
-    shuffle(tk.phrases.flatMap(g => g.items.map(p => ({p, g:g.name})))).slice(0, 6).forEach(x =>
+    shuffle(tk.phrases.flatMap(g => g.items.map(p => ({p, g:g.name})))).slice(0, 3).forEach(x =>
       items.push({kind:"mcq", label:"Σε ποιο κουτί ανήκει αυτή η φράση;", text:x.p, opts:names.map(nm => ({text:nm, ok:nm === x.g})), row:true}));
   }
   return items;
 }
 function stepToolkit(){
-  const rev = reviewItems(P.lang, 3), items = [];
+  const rev = reviewItems(P.lang, 2), items = [];
   if(rev.length) items.push({kind:"card", title:"🔁 Τα λάθη μου", body:"Πρώτα θυμήσου " + (rev.length === 1 ? "ένα λάθος" : rev.length + " λάθη") + " από προηγούμενες ασκήσεις.", btn:"Ας τα δούμε →"}, ...rev);
   if(P.task.toolkit) items.push(...toolkitItems(P.task.toolkit));
   runQueue("Εργαλειοθήκη", "Μάθε τις λέξεις και τη γραμματική που θα χρειαστείς για αυτό το κείμενο.", items, finishStep);
@@ -2293,13 +2437,23 @@ function stepBuild(onDone){
 
 /* step 3: make sentences longer, join them, opening and closing */
 function stepConnect(){
-  const t = P.task, essay = isEssay(t), qs = [];
-  t.stretch.forEach(s => qs.push({kind:"mcq", label:"Κάνε την πρόταση μεγαλύτερη! Ποια είναι σωστή;", text:s.base, mq:"Πιο μεγάλη πρόταση: «" + s.base + "»", opts:shuffle(s.options), track:true}));
-  t.linkers.forEach(l => qs.push({kind:"mcq", label:"Ποια λέξη ενώνει τις δύο προτάσεις;", text:l.text, greek:l.greek, row:true, track:true, opts:shuffle(l.options.map(o => ({text:o, ok:o === l.answer})))}));
-  if(t.openings.length) qs.push({kind:"mcq", label:essay ? "Ποια είναι καλή εισαγωγή;" : "Πώς ξεκινάς;", opts:shuffle(t.openings), save:"opening"});
-  if(t.closings.length) qs.push({kind:"mcq", label:essay ? "Ποιος είναι καλός επίλογος;" : "Πώς τελειώνεις;", opts:shuffle(t.closings), save:"closing"});
-  const linkHelp = [...new Set(t.linkers.map(l => l.answer.toLowerCase()))].join(", ") || "and, but, because";
-  runQueue("Ένωσε και μεγάλωσε", "Οι καλές προτάσεις είναι μεγαλύτερες και ενωμένες με " + linkHelp + "…", qs, finishStep);
+  const t = P.task, ps = paragraphsOf(t), n = ps.length, qs = [], joins = t.joins || [];
+  const tag = i => n > 1 ? "Παράγραφος " + (i + 1) + " · " : "";
+  const jq = (j, i) => ({kind:"mcq", label:(i == null ? "" : tag(i)) + "Ένωσε τις δύο προτάσεις. Ποια είναι σωστή;", join:[j.a, j.b], mq:"Ένωσε: «" + j.a + " " + j.b + "»", opts:shuffle(j.options), track:true});
+  const placed = new Set();
+  // the paragraphs of the model essay, one after the other: join two of its sentences, then put its linking words back
+  ps.forEach((p, i) => {
+    const pj = joins.filter(j => j.para === i);
+    pj.forEach(j => { placed.add(j); qs.push(jq(j, i)); });
+    const c = clozeFor(p, P.lang, pj.length ? 2 : 1, tag(i)); if(c) qs.push(c);
+  });
+  // older tasks: joins without a paragraph, and the old questions if there is little else
+  joins.filter(j => !placed.has(j)).forEach(j => qs.push(jq(j, null)));
+  if(!placed.size){
+    shuffle(t.stretch).slice(0, 1).forEach(s => qs.push({kind:"mcq", label:"Κάνε την πρόταση μεγαλύτερη! Ποια είναι σωστή;", text:s.base, mq:"Πιο μεγάλη πρόταση: «" + s.base + "»", opts:shuffle(s.options), track:true}));
+    shuffle(t.linkers).slice(0, 2).forEach(l => qs.push({kind:"mcq", label:"Ποια λέξη ενώνει τις δύο προτάσεις;", text:l.text, greek:l.greek, row:true, track:true, opts:shuffle(l.options.map(o => ({text:o, ok:o === l.answer})))}));
+  }
+  runQueue("Ένωσε τις προτάσεις", "Παράγραφο με παράγραφο: πώς ενώνονται οι προτάσεις του κειμένου με λέξεις σύνδεσης (and, because, however, although…).", qs, finishStep);
 }
 
 /* step 4: the student's own ideas in sentence frames */
